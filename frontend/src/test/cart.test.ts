@@ -24,8 +24,7 @@ import {
 } from "@/test/fixtures";
 import type { Cart } from "@/types";
 
-const apiCart = (items: unknown[]) =>
-  json({ id: "cart-1", items, total: 0, indicative: true });
+const apiCart = (items: unknown[]) => json({ id: "cart-1", items, total: 0, indicative: true });
 
 const servedLine = {
   id: "ci-1",
@@ -74,8 +73,20 @@ describe("lignes du panier", () => {
       id: "cart-1",
       userId: "u-3",
       items: [
-        { id: "ci-1", productId: "p-sable", companyId: "c-ok", quantity: 1, unitPriceSnapshot: 185000 },
-        { id: "ci-2", productId: "p-karibo", companyId: "c-pending", quantity: 1, unitPriceSnapshot: 165000 },
+        {
+          id: "ci-1",
+          productId: "p-sable",
+          companyId: "c-ok",
+          quantity: 1,
+          unitPriceSnapshot: 185000,
+        },
+        {
+          id: "ci-2",
+          productId: "p-karibo",
+          companyId: "c-pending",
+          quantity: 1,
+          unitPriceSnapshot: 165000,
+        },
       ],
     };
     const lines = cartLines(cart);
@@ -88,8 +99,20 @@ describe("lignes du panier", () => {
       id: "cart-1",
       userId: "u-3",
       items: [
-        { id: "ci-1", productId: "p-sable", companyId: "c-ok", quantity: 1, unitPriceSnapshot: 185000 },
-        { id: "ci-9", productId: "p-supprime", companyId: "c-ok", quantity: 3, unitPriceSnapshot: 1000 },
+        {
+          id: "ci-1",
+          productId: "p-sable",
+          companyId: "c-ok",
+          quantity: 1,
+          unitPriceSnapshot: 185000,
+        },
+        {
+          id: "ci-9",
+          productId: "p-supprime",
+          companyId: "c-ok",
+          quantity: 3,
+          unitPriceSnapshot: 1000,
+        },
       ],
     };
     const lines = cartLines(cart);

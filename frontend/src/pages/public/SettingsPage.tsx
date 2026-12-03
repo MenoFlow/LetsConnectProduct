@@ -1,5 +1,7 @@
 // Paramètres du compte. Les informations du compte viennent du backend ; les
 // deux interrupteurs ci-dessous sont des préférences d'affichage locales.
+import { Ban, Building2, User as UserIcon, UserCheck } from "lucide-react";
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AdminLayout } from "@/layouts/AdminLayout";
@@ -63,7 +65,6 @@ export function SettingsPage() {
       setPasswordDone(true);
       setCurrent("");
       setNext("");
-
     } catch (error) {
       setPasswordError(errorMessage(error));
     } finally {
@@ -74,20 +75,26 @@ export function SettingsPage() {
   // Les paramètres restent dans la coquille du rôle connecté : depuis un espace
   // protégé, aucun retour à la mise en page publique.
   const Layout =
-    user.role === "ADMIN"
-      ? AdminLayout
-      : user.role === "COMPANY"
-        ? CompanyLayout
-        : ClientLayout;
+    user.role === "ADMIN" ? AdminLayout : user.role === "COMPANY" ? CompanyLayout : ClientLayout;
   return (
     <Layout title="Paramètres du compte">
       <main className="workspace-page settings-page">
-        {user.role !== "ADMIN" && (
-          <h1 className="page-title">Paramètres du compte</h1>
-        )}
+        {user.role !== "ADMIN" && <h1 className="page-title">Paramètres du compte</h1>}
         <p className="page-subtitle">Les préférences de votre espace MatérialConnect.</p>
         <section className="workspace-band">
-          <div className="settings-profile"><span className="settings-avatar">{user.firstName.charAt(0)}{user.lastName.charAt(0)}</span><div><h2>Profil et accès</h2><p className="text-muted-foreground">{user.firstName} {user.lastName}</p></div><ShieldCheck className="text-muted-foreground" /></div>
+          <div className="settings-profile">
+            <span className="settings-avatar">
+              {user.firstName.charAt(0)}
+              {user.lastName.charAt(0)}
+            </span>
+            <div>
+              <h2>Profil et accès</h2>
+              <p className="text-muted-foreground">
+                {user.firstName} {user.lastName}
+              </p>
+            </div>
+            <ShieldCheck className="text-muted-foreground" />
+          </div>
           <dl className="info-list">
             <div>
               <dt>Nom</dt>
@@ -101,11 +108,35 @@ export function SettingsPage() {
             </div>
             <div>
               <dt>Rôle</dt>
-              <dd><StatusBadge tone="neutral">{user.role === "CLIENT" ? "Client" : user.role === "COMPANY" ? "Entreprise" : "Administrateur"}</StatusBadge></dd>
+              <dd>
+                <StatusBadge
+                  tone="neutral"
+                  icon={
+                    user.role === "ADMIN"
+                      ? ShieldCheck
+                      : user.role === "COMPANY"
+                        ? Building2
+                        : UserIcon
+                  }
+                >
+                  {user.role === "CLIENT"
+                    ? "Client"
+                    : user.role === "COMPANY"
+                      ? "Entreprise"
+                      : "Administrateur"}
+                </StatusBadge>
+              </dd>
             </div>
             <div>
               <dt>État</dt>
-              <dd><StatusBadge tone={user.isActive ? "ok" : "out"}>{user.isActive ? "Actif" : "Suspendu"}</StatusBadge></dd>
+              <dd>
+                <StatusBadge
+                  tone={user.isActive ? "ok" : "out"}
+                  icon={user.isActive ? UserCheck : Ban}
+                >
+                  {user.isActive ? "Actif" : "Suspendu"}
+                </StatusBadge>
+              </dd>
             </div>
           </dl>
           <Button variant="outline" asChild className="mt-5">
@@ -117,14 +148,24 @@ export function SettingsPage() {
         </section>
         <section className="workspace-band">
           <h2>Préférences</h2>
-          <div className="settings-group"><div><label htmlFor="email-notifications">Notifications par email</label><p>Les notifications par email ne sont pas activées pour ce compte.</p></div><Switch id="email-notifications" checked={false} disabled /></div>
-          {user.role === "COMPANY" && <p className="form-help">La visibilité de l’entreprise dépend de sa validation par l’administration.</p>}
+          <div className="settings-group">
+            <div>
+              <label htmlFor="email-notifications">Notifications par email</label>
+              <p>Les notifications par email ne sont pas activées pour ce compte.</p>
+            </div>
+            <Switch id="email-notifications" checked={false} disabled />
+          </div>
+          {user.role === "COMPANY" && (
+            <p className="form-help">
+              La visibilité de l’entreprise dépend de sa validation par l’administration.
+            </p>
+          )}
         </section>
         <section className="workspace-band">
           <h2>Sécurité</h2>
           <p className="page-subtitle">
-            Changer de mot de passe ferme toutes vos sessions ouvertes, sur cet appareil comme
-            sur les autres.
+            Changer de mot de passe ferme toutes vos sessions ouvertes, sur cet appareil comme sur
+            les autres.
           </p>
           <form className="form-grid" onSubmit={submitPassword}>
             <Field label="Mot de passe actuel">
@@ -154,18 +195,34 @@ export function SettingsPage() {
             )}
             {passwordDone && (
               <p className="form-help form-full" role="status">
-                Mot de passe changé. Toutes vos sessions sont fermées. <Link to="/connexion" onClick={() => useAuthStore.getState().clearSession()} className="underline">Se reconnecter</Link>
+                Mot de passe changé. Toutes vos sessions sont fermées.{" "}
+                <Link
+                  to="/connexion"
+                  onClick={() => useAuthStore.getState().clearSession()}
+                  className="underline"
+                >
+                  Se reconnecter
+                </Link>
               </p>
             )}
             <div className="form-actions form-full">
               <Button type="submit" disabled={busy || !current || !next}>
+                <ActionIcon label={"Modifier le mot de passe"} />
                 {busy ? "Enregistrement…" : "Modifier le mot de passe"}
               </Button>
-
             </div>
           </form>
         </section>
-        <section className="workspace-band settings-session"><div><h2>Session</h2><p className="text-muted-foreground">Quitter votre compte sur cet appareil.</p></div><Button type="button" variant="outline" disabled={busy} onClick={() => void logout()}><LogOut />Se déconnecter</Button></section>
+        <section className="workspace-band settings-session">
+          <div>
+            <h2>Session</h2>
+            <p className="text-muted-foreground">Quitter votre compte sur cet appareil.</p>
+          </div>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void logout()}>
+            <LogOut />
+            Se déconnecter
+          </Button>
+        </section>
       </main>
     </Layout>
   );

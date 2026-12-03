@@ -19,12 +19,7 @@ import {
   useConversationsForCurrentUser,
   listMessagesOf,
 } from "@/data/repository";
-import {
-  CompanyStatusBadge,
-  EmptyState,
-  Field,
-  SectionHeading,
-} from "@/components/common";
+import { CompanyStatusBadge, EmptyState, Field, SectionHeading } from "@/components/common";
 import { formatDate } from "@/lib/format";
 
 export function CompanyDashboardPage() {
@@ -157,7 +152,11 @@ export function CompanyDashboardPage() {
       <section className="workspace-band">
         <SectionHeading
           title="Dernières demandes"
-          action={<Link className="text-link" to="/company/messages">Voir la messagerie</Link>}
+          action={
+            <Link className="text-link" to="/company/messages">
+              Voir la messagerie
+            </Link>
+          }
         />
         {latest.length === 0 ? (
           <EmptyState compact title="Aucune demande reçue pour le moment" />

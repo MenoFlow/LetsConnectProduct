@@ -27,11 +27,7 @@ export function useCompanyDecision() {
 
   // La décision est enregistrée côté serveur : on n'affiche la confirmation
   // qu'après la réponse, et le motif de refus est communiqué à l'entreprise.
-  async function decide(
-    company: Company,
-    next: CompanyStatus,
-    note?: string,
-  ): Promise<boolean> {
+  async function decide(company: Company, next: CompanyStatus, note?: string): Promise<boolean> {
     if (busy) return false;
     setBusy(true);
     try {
@@ -76,9 +72,7 @@ export function useCompanyDecision() {
           placeholder="Précisez le motif de votre décision"
         />
       </Field>
-      {!reason.trim() && (
-        <p className="form-help">Un motif est obligatoire pour confirmer.</p>
-      )}
+      {!reason.trim() && <p className="form-help">Un motif est obligatoire pour confirmer.</p>}
     </ConfirmAction>
   );
 

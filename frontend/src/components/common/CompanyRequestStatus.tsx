@@ -1,4 +1,5 @@
 // Suivi de la demande d'inscription affiché en tête de l'espace entreprise.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { CheckCircle2, Clock, PauseCircle, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -54,16 +55,19 @@ export function CompanyRequestStatus({ company }: { company: Company }) {
         <div className="flex-1 space-y-2">
           <strong className="block">{content.title}</strong>
           <p className="text-sm">{content.text}</p>
-          {company.reviewNote && (company.status === "REJECTED" || company.status === "SUSPENDED") && (
-            <p className="text-sm">
-              <strong>Motif :</strong> {company.reviewNote}
-            </p>
-          )}
+          {company.reviewNote &&
+            (company.status === "REJECTED" || company.status === "SUSPENDED") && (
+              <p className="text-sm">
+                <strong>Motif :</strong> {company.reviewNote}
+              </p>
+            )}
           {company.status !== "SUSPENDED" && (
             <ol className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {steps.map((step, index) => {
                 const failed = company.status === "REJECTED" && index === 1;
-                const done = index < reached - (company.status === "PENDING" ? 1 : 0) || company.status === "APPROVED";
+                const done =
+                  index < reached - (company.status === "PENDING" ? 1 : 0) ||
+                  company.status === "APPROVED";
                 return (
                   <li key={step} className={done ? "font-semibold text-foreground" : ""}>
                     {failed ? "✕" : done ? "✓" : `${index + 1}.`} {failed ? "Refusée" : step}
@@ -95,6 +99,7 @@ export function CompanyRequestStatus({ company }: { company: Company }) {
                 }
               }}
             >
+              <ActionIcon label={"Soumettre à nouveau"} />
               {busy ? "Envoi en cours…" : "Soumettre à nouveau"}
             </Button>
           )}

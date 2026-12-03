@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -71,10 +72,12 @@ export function CartPage() {
 
     try {
       for (const group of groups) {
-        const detail = group.lines.map(
-          (line) =>
-            `- ${line.quantity} ${line.product.unit} de ${line.product.name} : ${formatPrice(line.lineTotal)}`,
-        ).join("\n");
+        const detail = group.lines
+          .map(
+            (line) =>
+              `- ${line.quantity} ${line.product.unit} de ${line.product.name} : ${formatPrice(line.lineTotal)}`,
+          )
+          .join("\n");
 
         await startConversation({
           companyId: group.companyId,
@@ -86,7 +89,9 @@ export function CartPage() {
             `Contact : ${contactName.trim()} — ${contactEmail.trim()}`,
             message.trim(),
             "Cette demande est indicative et ne constitue pas une commande.",
-          ].filter(Boolean).join("\n\n"),
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
         });
       }
 
@@ -109,9 +114,7 @@ export function CartPage() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Mon panier estimatif</h1>
-          <p className="page-subtitle">
-            Une liste indicative : aucune commande ni aucun paiement.
-          </p>
+          <p className="page-subtitle">Une liste indicative : aucune commande ni aucun paiement.</p>
         </div>
         <Button
           variant="outline"
@@ -121,6 +124,7 @@ export function CartPage() {
             setConfirmation("");
           }}
         >
+          <ActionIcon label={"Vider le panier"} />
           Vider le panier
         </Button>
       </header>
@@ -138,22 +142,21 @@ export function CartPage() {
           description="Explorez le catalogue pour préparer votre sélection."
         >
           <Button asChild>
-            <Link to="/produits">Explorer les produits</Link>
+            <Link to="/produits">
+              <ActionIcon label={"Explorer les produits"} />
+              Explorer les produits
+            </Link>
           </Button>
         </EmptyState>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0">
             {groups.map((group) => {
-              const company = companies.find(
-                (item) => item.id === group.companyId,
-              );
+              const company = companies.find((item) => item.id === group.companyId);
 
               return (
                 <section className="workspace-band" key={group.companyId}>
-                  <SectionHeading
-                    title={company?.name ?? "Fournisseur indisponible"}
-                  />
+                  <SectionHeading title={company?.name ?? "Fournisseur indisponible"} />
                   <div className="overflow-x-auto">
                     <table className="data-table">
                       <thead>
@@ -230,6 +233,7 @@ export function CartPage() {
                                   aria-label={`Retirer ${line.product.name}`}
                                   onClick={() => run(() => removeCartItem(user.id, line.id))}
                                 >
+                                  <ActionIcon label={"Retirer"} />
                                   Retirer
                                 </Button>
                               </td>
@@ -240,8 +244,7 @@ export function CartPage() {
                     </table>
                   </div>
                   <p className="mt-3">
-                    Sous-total fournisseur :{" "}
-                    <strong>{formatPrice(cartTotal(group.lines))}</strong>
+                    Sous-total fournisseur : <strong>{formatPrice(cartTotal(group.lines))}</strong>
                   </p>
                 </section>
               );
@@ -261,13 +264,15 @@ export function CartPage() {
               </div>
               <div>
                 <dt>Total estimatif</dt>
-                <dd><strong>{formatPrice(cartTotal(lines))}</strong></dd>
+                <dd>
+                  <strong>{formatPrice(cartTotal(lines))}</strong>
+                </dd>
               </div>
             </dl>
             <p className="legal-note mt-3">
-              Les prix sont indicatifs et restent à confirmer auprès des
-              fournisseurs, ainsi que les disponibilités et frais éventuels.
-              Ce panier ne constitue ni une commande ni un paiement.
+              Les prix sont indicatifs et restent à confirmer auprès des fournisseurs, ainsi que les
+              disponibilités et frais éventuels. Ce panier ne constitue ni une commande ni un
+              paiement.
             </p>
             <Button
               className="w-full mt-3"
@@ -276,6 +281,7 @@ export function CartPage() {
                 setOpen(true);
               }}
             >
+              <ActionIcon label={"Contacter les fournisseurs"} />
               Contacter les fournisseurs
             </Button>
           </aside>
@@ -287,15 +293,14 @@ export function CartPage() {
           <DialogHeader>
             <DialogTitle>Contacter les fournisseurs</DialogTitle>
             <DialogDescription>
-              Une conversation sera créée avec chaque fournisseur.
-              Aucun achat ne sera effectué.
+              Une conversation sera créée avec chaque fournisseur. Aucun achat ne sera effectué.
             </DialogDescription>
           </DialogHeader>
           <ul className="info-list">
             {groups.map((group) => (
               <li key={group.companyId}>
-                {companies.find((company) => company.id === group.companyId)?.name
-                  ?? "Fournisseur indisponible"}
+                {companies.find((company) => company.id === group.companyId)?.name ??
+                  "Fournisseur indisponible"}
               </li>
             ))}
           </ul>
@@ -326,15 +331,19 @@ export function CartPage() {
                 />
               </Field>
             </div>
-            {error && <p className="form-error form-full" role="alert">{error}</p>}
+            {error && (
+              <p className="form-error form-full" role="alert">
+                {error}
+              </p>
+            )}
             <div className="form-actions form-full">
               <Button
                 type="submit"
                 disabled={
-                  submitting || groups.length === 0 ||
-                  !contactName.trim() || !contactEmail.trim()
+                  submitting || groups.length === 0 || !contactName.trim() || !contactEmail.trim()
                 }
               >
+                <ActionIcon label={"Envoyer les demandes"} />
                 {submitting ? "Envoi en cours…" : "Envoyer les demandes"}
               </Button>
             </div>

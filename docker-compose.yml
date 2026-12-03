@@ -1,6 +1,23 @@
-# Démarrer PostgreSQL et pgAdmin avec une seule commande : docker compose up -d.
-# Arrêter les services avec docker compose down ; effacer aussi les données avec docker compose down -v.
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: "postgresql://materialconnect:${POSTGRES_PASSWORD:-materialconnect}@postgres:5432/materialconnect?schema=public"
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      NODE_ENV: ${BACKEND_NODE_ENV:-development}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
     environment:

@@ -37,9 +37,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-
-  }, [error]);
+  useEffect(() => {}, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -80,12 +78,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "MatérialConnect — Fournisseurs de matières premières" },
       {
         name: "description",
-        content: "Les entreprises qui vendent des matières premières : métaux, minéraux, énergie, produits agricoles et animaux.",
+        content:
+          "Les entreprises qui vendent des matières premières : métaux, minéraux, énergie, produits agricoles et animaux.",
       },
       { property: "og:title", content: "MatérialConnect" },
       {
         property: "og:description",
-        content: "Les entreprises qui vendent des matières premières : métaux, minéraux, énergie, produits agricoles et animaux.",
+        content:
+          "Les entreprises qui vendent des matières premières : métaux, minéraux, énergie, produits agricoles et animaux.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

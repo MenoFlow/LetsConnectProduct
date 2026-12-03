@@ -1,8 +1,9 @@
 // Boîte à outils des écrans d'administration : confirmations accessibles,
 // menus d'action par ligne, pagination, barre d'outils et indicateurs clés.
 // Les cinq écrans partagent ces éléments pour rester cohérents.
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ActionIcon } from "@/components/common/ActionIcon";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowUpRight, MoreHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/common";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { pluralize } from "@/lib/format";
 
 /** Confirmation modale : focus rendu à l'élément d'origine à la fermeture. */
@@ -79,13 +82,11 @@ export function ConfirmAction({
         {children}
         <DialogFooter className="gap-2">
           <Button variant="outline" disabled={busy} onClick={onClose}>
+            <ActionIcon label={"Annuler"} />
             Annuler
           </Button>
-          <Button
-            variant="destructive"
-            disabled={busy || confirmDisabled}
-            onClick={onConfirm}
-          >
+          <Button variant="destructive" disabled={busy || confirmDisabled} onClick={onConfirm}>
+            <ActionIcon label={label} />
             {busy ? "Enregistrement…" : label}
           </Button>
         </DialogFooter>
@@ -124,6 +125,7 @@ export function RowActions({
             className={item.destructive ? "text-destructive" : undefined}
             onSelect={item.action}
           >
+            <ActionIcon label={item.label} />
             {item.label}
           </DropdownMenuItem>
         ))}
@@ -132,48 +134,10 @@ export function RowActions({
   );
 }
 
-const PAGE_SIZE = 12;
-
-/** Pagination : revient à la première page dès que la recherche ou les filtres changent. */
+/** Pagination des écrans admin : délègue au module partagé. */
 export function useAdminPagination<T>(rows: T[], filter: string) {
-  const [page, setPage] = useState(1);
-  const [previousFilter, setPreviousFilter] = useState(filter);
-  if (previousFilter !== filter) {
-    setPreviousFilter(filter);
-    setPage(1);
-  }
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-
-  return {
-    rows: rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
-    control:
-      rows.length > PAGE_SIZE ? (
-        <nav className="admin-pagination" aria-label="Pagination">
-          <span>
-            {rows.length} résultats · page {current} sur {pages}
-          </span>
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label="Page précédente"
-            disabled={current === 1}
-            onClick={() => setPage(current - 1)}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            size="icon"
-            variant="outline"
-            aria-label="Page suivante"
-            disabled={current === pages}
-            onClick={() => setPage(current + 1)}
-          >
-            <ChevronRight />
-          </Button>
-        </nav>
-      ) : null,
-  };
+  const state = usePagination(rows, { resetKey: filter });
+  return { ...state, control: <Pagination state={state} /> };
 }
 
 /**
@@ -222,6 +186,7 @@ export function AdminToolbar({
           {actions}
           {onReset && (
             <Button variant="ghost" size="sm" onClick={onReset}>
+              <ActionIcon label={resetLabel} />
               {resetLabel}
             </Button>
           )}

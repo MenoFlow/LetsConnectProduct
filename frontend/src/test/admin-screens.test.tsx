@@ -2,11 +2,7 @@
 // explicite avant suspension, suppression de catégorie refusée tant qu'elle est
 // utilisée, et traitement des inscriptions en attente depuis le tableau de bord.
 import { QueryClient } from "@tanstack/react-query";
-import {
-  RouterProvider,
-  createMemoryHistory,
-  createRouter,
-} from "@tanstack/react-router";
+import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -90,14 +86,12 @@ describe("Écran Utilisateurs", () => {
 
     await waitFor(() => {
       expect(
-        calls.some(
-          (call) => call.method === "PATCH" && call.url.includes("/users/u-3/active"),
-        ),
+        calls.some((call) => call.method === "PATCH" && call.url.includes("/users/u-3/active")),
       ).toBe(true);
     });
-    expect(
-      calls.find((call) => call.url.includes("/users/u-3/active"))?.body,
-    ).toEqual({ isActive: false });
+    expect(calls.find((call) => call.url.includes("/users/u-3/active"))?.body).toEqual({
+      isActive: false,
+    });
   });
 });
 
@@ -117,9 +111,7 @@ describe("Écran Catégories", () => {
     // Le motif est affiché et la confirmation reste impossible.
     expect(await screen.findByText(/Suppression impossible/)).toBeInTheDocument();
     expect(screen.getByText(/1 produit utilise encore cette catégorie/)).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Supprimer la catégorie" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Supprimer la catégorie" })).toBeDisabled();
     expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(0);
   });
 
@@ -143,14 +135,12 @@ describe("Écran Catégories", () => {
 
     await waitFor(() => {
       expect(
-        calls.some(
-          (call) => call.method === "PATCH" && call.url.includes("/categories/cat-sable"),
-        ),
+        calls.some((call) => call.method === "PATCH" && call.url.includes("/categories/cat-sable")),
       ).toBe(true);
     });
-    expect(
-      calls.find((call) => call.url.includes("/categories/cat-sable"))?.body,
-    ).toEqual({ name: "Minéraux lourds" });
+    expect(calls.find((call) => call.url.includes("/categories/cat-sable"))?.body).toEqual({
+      name: "Minéraux lourds",
+    });
   });
 });
 
@@ -169,14 +159,13 @@ describe("Tableau de bord administrateur", () => {
     await waitFor(() => {
       expect(
         calls.some(
-          (call) =>
-            call.method === "POST" && call.url.includes("/companies/c-pending/review"),
+          (call) => call.method === "POST" && call.url.includes("/companies/c-pending/review"),
         ),
       ).toBe(true);
     });
-    expect(
-      calls.find((call) => call.url.includes("/companies/c-pending/review"))?.body,
-    ).toEqual({ status: "APPROVED" });
+    expect(calls.find((call) => call.url.includes("/companies/c-pending/review"))?.body).toEqual({
+      status: "APPROVED",
+    });
   });
 
   it("exige un motif avant de rejeter une inscription en attente", async () => {
@@ -193,8 +182,6 @@ describe("Tableau de bord administrateur", () => {
 
     expect(await screen.findByText(/Un motif est obligatoire/)).toBeInTheDocument();
     expect(calls).toHaveLength(0);
-    expect(
-      screen.getByRole("button", { name: "Refuser la demande" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Refuser la demande" })).toBeDisabled();
   });
 });

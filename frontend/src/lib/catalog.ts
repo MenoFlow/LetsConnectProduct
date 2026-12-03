@@ -32,7 +32,9 @@ export type Tables = {
 
 /** Catégories réellement couvertes par les produits d'une entreprise. */
 export function companyCategoryIds(tables: Tables, companyId: string): string[] {
-  return [...new Set(tables.products.filter((p) => p.companyId === companyId).map((p) => p.categoryId))];
+  return [
+    ...new Set(tables.products.filter((p) => p.companyId === companyId).map((p) => p.categoryId)),
+  ];
 }
 
 export function companyCategoryNames(tables: Tables, companyId: string): string[] {
@@ -50,9 +52,7 @@ export function publicProducts(tables: Tables): Product[] {
   const approved = new Set(
     tables.companies.filter((c) => c.status === "APPROVED").map((c) => c.id),
   );
-  return tables.products.filter(
-    (p) => isPubliclyListed(p) && approved.has(p.companyId),
-  );
+  return tables.products.filter((p) => isPubliclyListed(p) && approved.has(p.companyId));
 }
 
 export function publicCompanies(tables: Tables): Company[] {
@@ -109,7 +109,11 @@ export function filterProducts(tables: Tables, query: ProductQuery = {}): Produc
     ) {
       return false;
     }
-    if (typeof query.maxPrice === "number" && query.maxPrice > 0 && product.unitPrice > query.maxPrice) {
+    if (
+      typeof query.maxPrice === "number" &&
+      query.maxPrice > 0 &&
+      product.unitPrice > query.maxPrice
+    ) {
       return false;
     }
     if (city) {

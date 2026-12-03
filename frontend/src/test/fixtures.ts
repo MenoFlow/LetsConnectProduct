@@ -7,14 +7,7 @@ import { vi } from "vitest";
 import { useAuthStore } from "@/stores/authStore";
 import { useCartStore } from "@/stores/cartStore";
 import { useDbStore } from "@/stores/dbStore";
-import type {
-  Category,
-  Company,
-  CompanyMember,
-  Database,
-  Product,
-  User,
-} from "@/types";
+import type { Category, Company, CompanyMember, Database, Product, User } from "@/types";
 
 const NOW = "2026-01-01T00:00:00.000Z";
 
@@ -184,20 +177,17 @@ export type Call = {
  */
 export function stubFetch(routes: (url: string, init: RequestInit) => Response): Call[] {
   const calls: Call[] = [];
-  vi.stubGlobal(
-    "fetch",
-    (input: string | URL | Request, init: RequestInit = {}) => {
-      const url = String(input);
-      calls.push({
-        url,
-        method: String(init.method ?? "GET"),
-        body: typeof init.body === "string" && init.body ? JSON.parse(init.body) : undefined,
-        credentials: String(init.credentials ?? "same-origin"),
-        headers: (init.headers ?? {}) as Record<string, string>,
-      });
-      return Promise.resolve(routes(url, init));
-    },
-  );
+  vi.stubGlobal("fetch", (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = String(input);
+    calls.push({
+      url,
+      method: String(init.method ?? "GET"),
+      body: typeof init.body === "string" && init.body ? JSON.parse(init.body) : undefined,
+      credentials: String(init.credentials ?? "same-origin"),
+      headers: (init.headers ?? {}) as Record<string, string>,
+    });
+    return Promise.resolve(routes(url, init));
+  });
   return calls;
 }
 

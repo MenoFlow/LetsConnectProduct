@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { can, permissionsFor } from "@/lib/permissions";
-import {
-  admin,
-  client,
-  editor,
-  manager,
-  members,
-  owner,
-  suspendedClient,
-} from "@/test/fixtures";
+import { admin, client, editor, manager, members, owner, suspendedClient } from "@/test/fixtures";
 
 const ownerMember = members.find((m) => m.userId === "u-1")!;
 const managerMember = members.find((m) => m.userId === "u-10")!;

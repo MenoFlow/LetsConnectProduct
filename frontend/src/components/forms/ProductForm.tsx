@@ -1,5 +1,6 @@
 // Formulaire de produit, utilisé pour la création et la modification.
 // Il ne connaît que les valeurs du produit : c'est l'appelant qui enregistre.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/common";
@@ -16,17 +17,22 @@ import {
 
 export type ProductDraft = Pick<
   Product,
-  | "name"
-  | "description"
-  | "categoryId"
-  | "unit"
-  | "unitPrice"
-  | "availability"
-  | "status"
-  | "specs"
+  "name" | "description" | "categoryId" | "unit" | "unitPrice" | "availability" | "status" | "specs"
 >;
 
-const UNITS = ["Tonne", "Kilogramme", "Gramme", "Once", "Baril", "Litre", "m³", "MMBtu", "Sac", "Balle", "Tête"];
+const UNITS = [
+  "Tonne",
+  "Kilogramme",
+  "Gramme",
+  "Once",
+  "Baril",
+  "Litre",
+  "m³",
+  "MMBtu",
+  "Sac",
+  "Balle",
+  "Tête",
+];
 
 export function ProductForm({
   initial,
@@ -166,10 +172,12 @@ export function ProductForm({
       <div className="form-actions">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
+            <ActionIcon label={"Annuler"} />
             Annuler
           </Button>
         )}
         <Button variant="amber" type="submit" disabled={pending}>
+          <ActionIcon label={submitLabel} />
           {pending ? "Enregistrement…" : submitLabel}
         </Button>
       </div>

@@ -27,10 +27,13 @@ export const normalizeUser = (user: User): User =>
   withoutNulls(user as unknown as Record<string, unknown>, ["phone", "avatar"]) as unknown as User;
 
 export const normalizeCompany = (company: Company): Company =>
-  withoutNulls(company as unknown as Record<string, unknown>, OPTIONAL_FIELDS) as unknown as Company;
+  withoutNulls(
+    company as unknown as Record<string, unknown>,
+    OPTIONAL_FIELDS,
+  ) as unknown as Company;
 
 export const normalizeProduct = (product: Product): Product => ({
-  ...withoutNulls(product as unknown as Record<string, unknown>, ["specs"]) as unknown as Product,
+  ...(withoutNulls(product as unknown as Record<string, unknown>, ["specs"]) as unknown as Product),
   unitPrice: Number(product.unitPrice),
 });
 

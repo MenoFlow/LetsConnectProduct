@@ -26,12 +26,24 @@ initial et à la resynchronisation après reconnexion.
 
 ---
 
-## 1. Démarrer la base PostgreSQL et pgAdmin
+## Démarrer avec Docker Compose
+
+Depuis `fullstack/`, lancer `docker compose up --build -d`. Le frontend est
+accessible sur <http://localhost:3000> et l’API sur <http://localhost:4000/api>.
+Le backend applique les migrations Prisma au démarrage.
+
+Pour charger les comptes et données de démonstration :
+
+```bash
+docker compose exec -e ADMIN_EMAIL=admin@materialconnect.local -e ADMIN_PASSWORD=change-me-please backend bun run seed
+```
+
+## 1. Démarrer la base PostgreSQL et pgAdmin pour le développement local
 
 Une seule commande, à la racine de `fullstack/` :
 
 ```bash
-docker compose up -d
+docker compose up -d postgres pgadmin
 ```
 
 - PostgreSQL : port `5432`, base `materialconnect`, utilisateur `materialconnect`

@@ -1,4 +1,7 @@
 // Catalogue public des produits : publiés, entreprise approuvée.
+import { ActionIcon } from "@/components/common/ActionIcon";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -66,6 +69,7 @@ export function CatalogPage() {
     category: category === "Tous les produits" ? undefined : category,
     search,
   });
+  const paged = usePagination(results, { resetKey: JSON.stringify([query, category, search]) });
 
   return (
     <PublicPage>
@@ -107,6 +111,7 @@ export function CatalogPage() {
             onClick={() => setCategory("Tous les produits")}
             aria-pressed={category === "Tous les produits"}
           >
+            <ActionIcon label={"Tous les produits"} />
             Tous les produits
           </Button>
           {categories.map((c) => (
@@ -203,15 +208,19 @@ export function CatalogPage() {
                 setCategory("Tous les produits");
               }}
             >
+              <ActionIcon label={"Réinitialiser la recherche"} />
               Réinitialiser la recherche
             </Button>
           </EmptyState>
         ) : (
-          <div className="listing-grid">
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="listing-grid">
+              {paged.rows.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+            <Pagination state={paged} label="produits" />
+          </>
         )}
       </main>
     </PublicPage>
@@ -272,6 +281,7 @@ function ProductCard({ product }: { product: Product }) {
         {company && (
           <Button size="sm" variant="ghost" asChild>
             <Link to="/entreprises/$id" params={{ id: company.id }}>
+              <ActionIcon label={"Voir le fournisseur"} />
               Voir le fournisseur
             </Link>
           </Button>

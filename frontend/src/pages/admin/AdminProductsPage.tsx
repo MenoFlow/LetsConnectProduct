@@ -4,11 +4,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  AvailabilityBadge,
-  Field,
-  ProductStatusBadge,
-} from "@/components/common";
+import { AvailabilityBadge, Field, ProductStatusBadge, BooleanBadge } from "@/components/common";
 import {
   AdminToolbar,
   ConfirmAction,
@@ -56,9 +52,7 @@ export function AdminProductsPage() {
       (!companyId || product.companyId === companyId) &&
       (!status || product.status === status) &&
       (!availability || product.availability === availability) &&
-      `${product.name} ${product.description}`
-        .toLocaleLowerCase("fr")
-        .includes(query),
+      `${product.name} ${product.description}`.toLocaleLowerCase("fr").includes(query),
   );
   const productToDelete = products.find((product) => product.id === deleteId);
 
@@ -78,10 +72,8 @@ export function AdminProductsPage() {
         onClose={() => setDeleteId(null)}
         onConfirm={() => {
           if (productToDelete)
-            run(
-              productToDelete.id,
-              `« ${productToDelete.name} » a été supprimé.`,
-              () => removeProduct(productToDelete.id),
+            run(productToDelete.id, `« ${productToDelete.name} » a été supprimé.`, () =>
+              removeProduct(productToDelete.id),
             );
         }}
       />
@@ -102,10 +94,7 @@ export function AdminProductsPage() {
         filters={
           <>
             <Field label="Statut">
-              <select
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
+              <select value={status} onChange={(event) => setStatus(event.target.value)}>
                 <option value="">Tous</option>
                 <option value="DRAFT">Brouillon</option>
                 <option value="PUBLISHED">Publié</option>
@@ -113,10 +102,7 @@ export function AdminProductsPage() {
               </select>
             </Field>
             <Field label="Catégorie">
-              <select
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-              >
+              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
                 <option value="">Toutes</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
@@ -126,10 +112,7 @@ export function AdminProductsPage() {
               </select>
             </Field>
             <Field label="Entreprise">
-              <select
-                value={companyId}
-                onChange={(event) => setCompanyId(event.target.value)}
-              >
+              <select value={companyId} onChange={(event) => setCompanyId(event.target.value)}>
                 <option value="">Toutes</option>
                 {companies.map((company) => (
                   <option key={company.id} value={company.id}>
@@ -169,15 +152,9 @@ export function AdminProductsPage() {
           </thead>
           <tbody>
             {pagination.rows.map((product) => {
-              const company = companies.find(
-                (item) => item.id === product.companyId,
-              );
-              const category = categories.find(
-                (item) => item.id === product.categoryId,
-              );
-              const isPublic =
-                product.status === "PUBLISHED" &&
-                company?.status === "APPROVED";
+              const company = companies.find((item) => item.id === product.companyId);
+              const category = categories.find((item) => item.id === product.categoryId);
+              const isPublic = product.status === "PUBLISHED" && company?.status === "APPROVED";
 
               return (
                 <tr key={product.id}>
@@ -193,7 +170,9 @@ export function AdminProductsPage() {
                   <td>
                     <ProductStatusBadge status={product.status} />
                   </td>
-                  <td>{isPublic ? "Oui" : "Non"}</td>
+                  <td>
+                    <BooleanBadge value={isPublic} />
+                  </td>
                   <td>
                     <div className="table-actions">
                       <RowActions
@@ -202,9 +181,7 @@ export function AdminProductsPage() {
                         items={[
                           {
                             label:
-                              product.status === "PUBLISHED"
-                                ? "Dépublier en brouillon"
-                                : "Publier",
+                              product.status === "PUBLISHED" ? "Dépublier en brouillon" : "Publier",
                             action: () =>
                               run(
                                 product.id,
@@ -214,10 +191,7 @@ export function AdminProductsPage() {
                                 () =>
                                   upsertProduct({
                                     ...product,
-                                    status:
-                                      product.status === "PUBLISHED"
-                                        ? "DRAFT"
-                                        : "PUBLISHED",
+                                    status: product.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
                                   }),
                               ),
                           },
@@ -226,14 +200,11 @@ export function AdminProductsPage() {
                                 {
                                   label: "Archiver",
                                   action: () =>
-                                    run(
-                                      product.id,
-                                      `« ${product.name} » est archivé.`,
-                                      () =>
-                                        upsertProduct({
-                                          ...product,
-                                          status: "ARCHIVED" as const,
-                                        }),
+                                    run(product.id, `« ${product.name} » est archivé.`, () =>
+                                      upsertProduct({
+                                        ...product,
+                                        status: "ARCHIVED" as const,
+                                      }),
                                     ),
                                 },
                               ]

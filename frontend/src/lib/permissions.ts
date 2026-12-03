@@ -79,7 +79,11 @@ export function permissionsFor(user: User, membership?: CompanyMember): Permissi
   return [];
 }
 
-export function can(user: User | undefined, permission: Permission, membership?: CompanyMember): boolean {
+export function can(
+  user: User | undefined,
+  permission: Permission,
+  membership?: CompanyMember,
+): boolean {
   if (!user || !user.isActive) return false;
   return permissionsFor(user, membership).includes(permission);
 }

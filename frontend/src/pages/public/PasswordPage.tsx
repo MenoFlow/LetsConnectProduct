@@ -1,4 +1,5 @@
 // Récupération de mot de passe (simulée : aucun email n'est envoyé).
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -32,10 +33,12 @@ export function PasswordPage() {
             </Field>
             {sent && (
               <p className="form-help" role="status">
-                Si un compte correspond à cette adresse, un lien de réinitialisation vous sera envoyé.
+                Si un compte correspond à cette adresse, un lien de réinitialisation vous sera
+                envoyé.
               </p>
             )}
             <Button type="submit" className="auth-submit" variant="amber">
+              <ActionIcon label={"Demander un lien"} />
               Demander un lien
             </Button>
           </form>

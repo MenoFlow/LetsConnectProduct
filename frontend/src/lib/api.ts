@@ -9,7 +9,10 @@
 // Par défaut les requêtes partent sur /api : le serveur de développement Vite
 // (vite.config.ts) les relaie vers http://localhost:4000. En production on
 // définit VITE_API_URL.
-const API_BASE = ((import.meta.env["VITE_API_URL"] as string | undefined) ?? "/api").replace(/\/+$/, "");
+const API_BASE = ((import.meta.env["VITE_API_URL"] as string | undefined) ?? "/api").replace(
+  /\/+$/,
+  "",
+);
 
 /** Erreur réseau ou HTTP, avec le message lisible renvoyé par le backend. */
 export class ApiError extends Error {
@@ -80,8 +83,7 @@ function fieldsOf(payload: unknown): Record<string, string[]> {
       ? (source.message as { errors?: unknown }).errors
       : undefined;
   const errors = (nested ?? (source as { errors?: unknown } | null)?.errors) as
-    | { fieldErrors?: Record<string, string[]> }
-    | undefined;
+    { fieldErrors?: Record<string, string[]> } | undefined;
   return errors?.fieldErrors && typeof errors.fieldErrors === "object" ? errors.fieldErrors : {};
 }
 

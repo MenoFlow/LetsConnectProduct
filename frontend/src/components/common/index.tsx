@@ -1,4 +1,19 @@
 // Éléments d'interface partagés par toutes les pages.
+import {
+  Archive,
+  BadgeCheck,
+  Ban,
+  CheckCircle2,
+  CircleMinus,
+  Clock,
+  FilePen,
+  Globe,
+  MessageCircleQuestion,
+  PackageCheck,
+  PackageX,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { Info, Package } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CompanyStatus, ProductAvailability, ProductStatus } from "@/types";
@@ -93,34 +108,92 @@ const AVAILABILITY_TONE: Record<ProductAvailability, Tone> = {
   UNAVAILABLE: "out",
 };
 
-export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={`status-badge status-${tone}`}>{children}</span>;
+const TONE_ICON: Record<Tone, LucideIcon> = {
+  ok: CheckCircle2,
+  wait: Clock,
+  out: XCircle,
+  neutral: Archive,
+};
+
+/** Badge de statut : couleur + icône, pour ne jamais dépendre de la couleur seule. */
+export function StatusBadge({
+  tone,
+  icon,
+  children,
+}: {
+  tone: Tone;
+  icon?: LucideIcon;
+  children: ReactNode;
+}) {
+  const Icon = icon ?? TONE_ICON[tone];
+  return (
+    <span className={`status-badge status-${tone}`}>
+      <Icon aria-hidden="true" className="status-badge-icon" />
+      {children}
+    </span>
+  );
 }
 
+/** Oui / Non illustré (vérifiée, public…). */
+export function BooleanBadge({
+  value,
+  yes = "Oui",
+  no = "Non",
+}: {
+  value: boolean;
+  yes?: string;
+  no?: string;
+}) {
+  return (
+    <StatusBadge tone={value ? "ok" : "neutral"} icon={value ? BadgeCheck : CircleMinus}>
+      {value ? yes : no}
+    </StatusBadge>
+  );
+}
+
+const COMPANY_ICON: Record<CompanyStatus, LucideIcon> = {
+  APPROVED: BadgeCheck,
+  PENDING: Clock,
+  REJECTED: XCircle,
+  SUSPENDED: Ban,
+};
+const PRODUCT_ICON: Record<ProductStatus, LucideIcon> = {
+  PUBLISHED: Globe,
+  DRAFT: FilePen,
+  ARCHIVED: Archive,
+};
+const AVAILABILITY_ICON: Record<ProductAvailability, LucideIcon> = {
+  AVAILABLE: PackageCheck,
+  ON_REQUEST: MessageCircleQuestion,
+  UNAVAILABLE: PackageX,
+};
+
 export function CompanyStatusBadge({ status }: { status: CompanyStatus }) {
-  return <StatusBadge tone={COMPANY_TONE[status]}>{COMPANY_STATUS_LABEL[status]}</StatusBadge>;
+  return (
+    <StatusBadge tone={COMPANY_TONE[status]} icon={COMPANY_ICON[status]}>
+      {COMPANY_STATUS_LABEL[status]}
+    </StatusBadge>
+  );
 }
 
 export function ProductStatusBadge({ status }: { status: ProductStatus }) {
-  return <StatusBadge tone={PRODUCT_TONE[status]}>{PRODUCT_STATUS_LABEL[status]}</StatusBadge>;
+  return (
+    <StatusBadge tone={PRODUCT_TONE[status]} icon={PRODUCT_ICON[status]}>
+      {PRODUCT_STATUS_LABEL[status]}
+    </StatusBadge>
+  );
 }
 
 export function AvailabilityBadge({ availability }: { availability: ProductAvailability }) {
   return (
-    <StatusBadge tone={AVAILABILITY_TONE[availability]}>
+    <StatusBadge tone={AVAILABILITY_TONE[availability]} icon={AVAILABILITY_ICON[availability]}>
       {AVAILABILITY_LABEL[availability]}
     </StatusBadge>
   );
 }
 
 /** Prix unitaire toujours affiché avec son unité de vente. */
-export function ProductPrice({
-  unitPrice,
-  unit,
-}: {
-  unitPrice: number;
-  unit: string;
-}) {
+export function ProductPrice({ unitPrice, unit }: { unitPrice: number; unit: string }) {
   return (
     <p className="product-price">
       {formatPrice(unitPrice)}

@@ -12,7 +12,13 @@ const nav: WorkspaceNavItem[] = [
   { to: "/admin/categories", label: "Catégories", icon: Tags },
 ];
 
-export function AdminLayout({ title = "Administration", children }: { title?: string; children?: ReactNode }) {
+export function AdminLayout({
+  title = "Administration",
+  children,
+}: {
+  title?: string;
+  children?: ReactNode;
+}) {
   const location = useLocation();
   const current =
     nav.find((i) => location.pathname === i.to) ??

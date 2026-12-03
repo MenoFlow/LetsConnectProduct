@@ -1,6 +1,8 @@
 // Écran administrateur — Utilisateurs : comptes, rôles et activation.
 // La suspension passe par une confirmation explicite ; les comptes que le
 // serveur refuse de suspendre sont marqués « Protégé » avec leur motif.
+import { Ban, Building2, User as UserIcon, UserCheck } from "lucide-react";
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
@@ -52,8 +54,7 @@ export function AdminUsersPage() {
 
   const query = search.trim().toLocaleLowerCase("fr");
   const results = users.filter((user) => {
-    const text =
-      `${user.firstName} ${user.lastName} ${user.email}`.toLocaleLowerCase("fr");
+    const text = `${user.firstName} ${user.lastName} ${user.email}`.toLocaleLowerCase("fr");
     return (
       text.includes(query) &&
       (!role || user.role === role) &&
@@ -99,10 +100,7 @@ export function AdminUsersPage() {
               </select>
             </Field>
             <Field label="État">
-              <select
-                value={state}
-                onChange={(event) => setState(event.target.value)}
-              >
+              <select value={state} onChange={(event) => setState(event.target.value)}>
                 <option value="">Tous</option>
                 <option value="active">Actifs</option>
                 <option value="suspended">Suspendus</option>
@@ -113,8 +111,8 @@ export function AdminUsersPage() {
       />
 
       <p className="form-help" id="admin-account-protection">
-        Les comptes d’administration et votre propre compte sont marqués
-        « Protégé » : ils ne peuvent pas être suspendus.
+        Les comptes d’administration et votre propre compte sont marqués « Protégé » : ils ne
+        peuvent pas être suspendus.
       </p>
 
       <div className="admin-table-scroll" tabIndex={0} aria-label="Liste défilante">
@@ -134,9 +132,7 @@ export function AdminUsersPage() {
               const linkedCompanies = companies.filter(
                 (company) =>
                   company.ownerId === user.id ||
-                  listCompanyMembers(company.id).some(
-                    (member) => member.userId === user.id,
-                  ),
+                  listCompanyMembers(company.id).some((member) => member.userId === user.id),
               );
               const reason = protectionReason(user);
 
@@ -149,7 +145,16 @@ export function AdminUsersPage() {
                     <p className="text-muted-foreground">{user.email}</p>
                   </td>
                   <td>
-                    <StatusBadge tone="neutral">
+                    <StatusBadge
+                      tone="neutral"
+                      icon={
+                        user.role === "ADMIN"
+                          ? ShieldCheck
+                          : user.role === "COMPANY"
+                            ? Building2
+                            : UserIcon
+                      }
+                    >
                       {user.role === "ADMIN"
                         ? "Administrateur"
                         : user.role === "COMPANY"
@@ -157,12 +162,12 @@ export function AdminUsersPage() {
                           : "Client"}
                     </StatusBadge>
                   </td>
+                  <td>{linkedCompanies.map((company) => company.name).join(", ") || "—"}</td>
                   <td>
-                    {linkedCompanies.map((company) => company.name).join(", ") ||
-                      "—"}
-                  </td>
-                  <td>
-                    <StatusBadge tone={user.isActive ? "ok" : "out"}>
+                    <StatusBadge
+                      tone={user.isActive ? "ok" : "out"}
+                      icon={user.isActive ? UserCheck : Ban}
+                    >
                       {user.isActive ? "Actif" : "Suspendu"}
                     </StatusBadge>
                   </td>
@@ -185,6 +190,7 @@ export function AdminUsersPage() {
                           disabled={busyId !== null}
                           onClick={() => setSuspending(user)}
                         >
+                          <ActionIcon label={"Suspendre"} />
                           {busyId === user.id ? "Enregistrement…" : "Suspendre"}
                         </Button>
                       ) : (
@@ -194,6 +200,7 @@ export function AdminUsersPage() {
                           disabled={busyId !== null}
                           onClick={() => void updateUser(user)}
                         >
+                          <ActionIcon label={"Réactiver"} />
                           {busyId === user.id ? "Enregistrement…" : "Réactiver"}
                         </Button>
                       )}

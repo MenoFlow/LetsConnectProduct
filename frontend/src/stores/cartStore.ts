@@ -31,15 +31,13 @@ const emptyCart = (userId: string): Cart => ({ id: `cart-${userId}`, userId, ite
 const toCart = (userId: string, cart: ApiCart | null): Cart => ({
   id: cart?.id ?? `cart-${userId}`,
   userId,
-  items: (cart?.items ?? []).map(
-    (item): CartItem => ({
-      id: item.id,
-      productId: item.productId,
-      companyId: item.companyId,
-      quantity: item.quantity,
-      unitPriceSnapshot: Number(item.unitPriceSnapshot),
-    }),
-  ),
+  items: (cart?.items ?? []).map((item): CartItem => ({
+    id: item.id,
+    productId: item.productId,
+    companyId: item.companyId,
+    quantity: item.quantity,
+    unitPriceSnapshot: Number(item.unitPriceSnapshot),
+  })),
 });
 
 type CartState = {

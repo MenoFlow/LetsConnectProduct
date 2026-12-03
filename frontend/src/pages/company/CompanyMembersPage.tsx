@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import {
   addMember,
@@ -67,7 +68,9 @@ export function CompanyMembersPage() {
                       ? `${memberUser.firstName} ${memberUser.lastName}`
                       : "Utilisateur inconnu"}
                   </strong>
-                  <p className="text-muted-foreground">{memberUser?.email ?? "Email indisponible"}</p>
+                  <p className="text-muted-foreground">
+                    {memberUser?.email ?? "Email indisponible"}
+                  </p>
                   <p>{MEMBERSHIP_ROLE_LABEL[member.membershipRole]}</p>
                 </div>
                 <Button
@@ -89,6 +92,7 @@ export function CompanyMembersPage() {
                     }
                   }}
                 >
+                  <ActionIcon label={"Retirer"} />
                   Retirer
                 </Button>
               </li>
@@ -117,16 +121,12 @@ export function CompanyMembersPage() {
               return;
             }
 
-            if (
-              members.some((member) => member.userId === candidate.id)
-            ) {
+            if (members.some((member) => member.userId === candidate.id)) {
               setError("Ce membre existe déjà dans votre entreprise.");
               return;
             }
 
-            if (
-              allMembers.some((member) => member.userId === candidate.id)
-            ) {
+            if (allMembers.some((member) => member.userId === candidate.id)) {
               setError("Cet utilisateur est déjà membre d’une autre entreprise.");
               return;
             }
@@ -177,14 +177,19 @@ export function CompanyMembersPage() {
           </Field>
 
           {error && (
-            <p className="form-error form-full" role="alert">{error}</p>
+            <p className="form-error form-full" role="alert">
+              {error}
+            </p>
           )}
           {success && (
-            <p className="form-full text-primary" role="status">{success}</p>
+            <p className="form-full text-primary" role="status">
+              {success}
+            </p>
           )}
 
           <div className="form-actions form-full">
             <Button type="submit" disabled={busy || !email.trim()}>
+              <ActionIcon label={"Ajouter le membre"} />
               {busy ? "Ajout en cours…" : "Ajouter le membre"}
             </Button>
           </div>
@@ -192,9 +197,8 @@ export function CompanyMembersPage() {
       </section>
 
       <p className="legal-note">
-        Les rôles internes changent réellement les accès au profil, aux produits,
-        aux statistiques et à la gestion des membres : c'est le backend qui les
-        applique.
+        Les rôles internes changent réellement les accès au profil, aux produits, aux statistiques
+        et à la gestion des membres : c'est le backend qui les applique.
       </p>
     </main>
   );

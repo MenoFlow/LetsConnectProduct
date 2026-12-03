@@ -4,7 +4,10 @@ import { InfoPage } from "@/pages/public/InfoPage";
 
 export const Route = createFileRoute("/a-propos")({
   head: () =>
-    pageHead("À propos", "La plateforme qui rapproche clients et fournisseurs de matières premières."),
+    pageHead(
+      "À propos",
+      "La plateforme qui rapproche clients et fournisseurs de matières premières.",
+    ),
   component: Page,
 });
 

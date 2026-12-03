@@ -26,12 +26,11 @@ export function ClientDashboardPage() {
 
   const lines = cartLines(cart);
   const favoriteIds = new Set(
-    favorites.filter((favorite) => favorite.userId === user.id)
+    favorites
+      .filter((favorite) => favorite.userId === user.id)
       .map((favorite) => favorite.companyId),
   );
-  const favoriteCompanies = companies.filter((company) =>
-    favoriteIds.has(company.id),
-  );
+  const favoriteCompanies = companies.filter((company) => favoriteIds.has(company.id));
   const recentConversations = [...conversations]
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 3);
@@ -47,9 +46,7 @@ export function ClientDashboardPage() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Bonjour {user.firstName}</h1>
-          <p className="page-subtitle">
-            Retrouvez vos fournisseurs, votre panier et vos échanges.
-          </p>
+          <p className="page-subtitle">Retrouvez vos fournisseurs, votre panier et vos échanges.</p>
         </div>
       </header>
 
@@ -86,11 +83,7 @@ export function ClientDashboardPage() {
                   {company.businessSector} · {company.city}
                 </p>
               </div>
-              <Link
-                className="text-link"
-                to="/entreprises/$id"
-                params={{ id: company.id }}
-              >
+              <Link className="text-link" to="/entreprises/$id" params={{ id: company.id }}>
                 Voir la fiche
               </Link>
             </div>
@@ -110,9 +103,7 @@ export function ClientDashboardPage() {
           recentConversations.map((conversation) => {
             const messages = listMessagesOf(conversation.id);
             const lastMessage = messages[messages.length - 1];
-            const company = companies.find(
-              (item) => item.id === conversation.companyId,
-            );
+            const company = companies.find((item) => item.id === conversation.companyId);
 
             return (
               <article className="member-row" key={conversation.id}>

@@ -1,4 +1,5 @@
 // Page d'accueil publique.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -16,7 +17,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { PublicPage } from "@/components/layout/PublicLayout";
 import { formatPrice } from "@/lib/format";
-import { useCategories, useCompanies, useProducts, usePublicCompanies, usePublicProducts } from "@/data/repository";
+import {
+  useCategories,
+  useCompanies,
+  useProducts,
+  usePublicCompanies,
+  usePublicProducts,
+} from "@/data/repository";
 import hero from "@/assets/raw-commodities.jpg";
 import client from "@/assets/client.jpg";
 import supplier from "@/assets/supplier.jpg";
@@ -39,8 +46,7 @@ export function HomePage() {
           <div className="container hero-inner">
             <div className="hero-content">
               <h1>
-                Trouvez facilement les meilleurs fournisseurs de{" "}
-                <span>matières premières</span>
+                Trouvez facilement les meilleurs fournisseurs de <span>matières premières</span>
               </h1>
               <p className="hero-description">
                 Connectez-vous avec des entreprises fiables et découvrez leurs produits en toute
@@ -55,7 +61,10 @@ export function HomePage() {
                   </Link>
                 </Button>
                 <Button variant="outline" size="lg" asChild>
-                  <Link to="/inscription">Inscrire mon entreprise</Link>
+                  <Link to="/inscription">
+                    <ActionIcon label={"Inscrire mon entreprise"} />
+                    Inscrire mon entreprise
+                  </Link>
                 </Button>
               </div>
               <div className="hero-trust">

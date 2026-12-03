@@ -1,4 +1,5 @@
 // En-tête, pied de page et coquille des pages publiques.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState, type ReactNode } from "react";
 import { Link, useHydrated, type LinkProps } from "@tanstack/react-router";
 import { Building2, Heart, LogOut, Menu, Search, ShoppingCart, X } from "lucide-react";
@@ -67,7 +68,10 @@ export function Header() {
           {user ? (
             <>
               <Button variant="outline" asChild className="login-link">
-                <Link to={space}>Mon espace</Link>
+                <Link to={space}>
+                  <ActionIcon label={"Mon espace"} />
+                  Mon espace
+                </Link>
               </Button>
               <Button
                 variant="ghost"
@@ -82,10 +86,16 @@ export function Header() {
           ) : (
             <>
               <Button variant="outline" asChild className="login-link">
-                <Link to="/connexion">Se connecter</Link>
+                <Link to="/connexion">
+                  <ActionIcon label={"Se connecter"} />
+                  Se connecter
+                </Link>
               </Button>
               <Button variant="amber" asChild className="signup-link">
-                <Link to="/inscription">S’inscrire</Link>
+                <Link to="/inscription">
+                  <ActionIcon label={"S’inscrire"} />
+                  S’inscrire
+                </Link>
               </Button>
             </>
           )}

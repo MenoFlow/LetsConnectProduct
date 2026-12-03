@@ -5,8 +5,7 @@ import { reloadWorkspace } from "@/stores/dbStore";
 
 type RealtimeStatus = "offline" | "connecting" | "connected" | "error";
 type SocketResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { status: number; message: string } };
+  { ok: true; data: T } | { ok: false; error: { status: number; message: string } };
 
 const API_BASE = ((import.meta.env["VITE_API_URL"] as string | undefined) ?? "/api").replace(
   /\/+$/,
@@ -92,16 +91,18 @@ export function emitRealtime<T>(event: string, payload: unknown): Promise<T> {
   }
 
   return new Promise<T>((resolve, reject) => {
-    active.timeout(10_000).emit(event, payload, (timeoutError: Error | null, result: SocketResult<T>) => {
-      if (timeoutError) {
-        reject(new Error("Le serveur ne répond pas. Réessayez."));
-      } else if (!result) {
-        reject(new Error("Le serveur n’a pas confirmé l’opération."));
-      } else if (!result.ok) {
-        reject(new ApiError(result.error.status, result.error.message));
-      } else {
-        resolve(result.data);
-      }
-    });
+    active
+      .timeout(10_000)
+      .emit(event, payload, (timeoutError: Error | null, result: SocketResult<T>) => {
+        if (timeoutError) {
+          reject(new Error("Le serveur ne répond pas. Réessayez."));
+        } else if (!result) {
+          reject(new Error("Le serveur n’a pas confirmé l’opération."));
+        } else if (!result.ok) {
+          reject(new ApiError(result.error.status, result.error.message));
+        } else {
+          resolve(result.data);
+        }
+      });
   });
 }

@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowRight, Building2, LogOut, Settings, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./PublicLayout";
 import { useCurrentUser } from "@/data/repository";
@@ -84,11 +91,45 @@ export function WorkspaceShell({
             {admin ? <h1>{title}</h1> : <strong>{title}</strong>}
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" className="account-menu" aria-label="Menu du compte">
-              <span className="account-avatar">{user?.firstName.charAt(0)}{user?.lastName.charAt(0)}</span>
-              <span className="account-name">{user?.firstName} {user?.lastName}<small>{user?.role === "ADMIN" ? "Administrateur" : user?.role === "COMPANY" ? "Entreprise" : "Client"}</small></span><ChevronDown />
-            </Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end"><DropdownMenuLabel>Mon compte</DropdownMenuLabel><DropdownMenuItem asChild><Link to="/parametres"><Settings />Paramètres</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/"><ArrowRight />Retour au site</Link></DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => void logout()}><LogOut />Se déconnecter</DropdownMenuItem></DropdownMenuContent>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="account-menu" aria-label="Menu du compte">
+                <span className="account-avatar">
+                  {user?.firstName.charAt(0)}
+                  {user?.lastName.charAt(0)}
+                </span>
+                <span className="account-name">
+                  {user?.firstName} {user?.lastName}
+                  <small>
+                    {user?.role === "ADMIN"
+                      ? "Administrateur"
+                      : user?.role === "COMPANY"
+                        ? "Entreprise"
+                        : "Client"}
+                  </small>
+                </span>
+                <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+              <DropdownMenuItem asChild>
+                <Link to="/parametres">
+                  <Settings />
+                  Paramètres
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/">
+                  <ArrowRight />
+                  Retour au site
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => void logout()}>
+                <LogOut />
+                Se déconnecter
+              </DropdownMenuItem>
+            </DropdownMenuContent>
           </DropdownMenu>
         </header>
         <div className={`workspace-content ${right ? "with-right" : ""}`}>

@@ -20,19 +20,11 @@ import {
   useMyRole,
   useProducts,
 } from "@/data/repository";
-import {
-  EmptyState,
-  Field,
-  SectionHeading,
-} from "@/components/common";
+import { EmptyState, Field, SectionHeading } from "@/components/common";
 import { AVAILABILITY_LABEL } from "@/types";
 import type { ProductAvailability } from "@/types";
 
-const availabilityValues: ProductAvailability[] = [
-  "AVAILABLE",
-  "ON_REQUEST",
-  "UNAVAILABLE",
-];
+const availabilityValues: ProductAvailability[] = ["AVAILABLE", "ON_REQUEST", "UNAVAILABLE"];
 
 export function CompanyStatisticsPage() {
   const company = useCurrentCompany();
@@ -72,11 +64,7 @@ export function CompanyStatisticsPage() {
   const now = new Date();
 
   const evolution = Array.from({ length: period }, (_, index) => {
-    const date = new Date(
-      now.getFullYear(),
-      now.getMonth() - period + 1 + index,
-      1,
-    );
+    const date = new Date(now.getFullYear(), now.getMonth() - period + 1 + index, 1);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     const rows = records.filter((record) => record.date.startsWith(key));
     return {
@@ -128,7 +116,6 @@ export function CompanyStatisticsPage() {
         </Field>
       </header>
 
-
       <section className="workspace-band">
         <SectionHeading title="Évolution des vues" />
         <div className="chart-box">
@@ -167,10 +154,7 @@ export function CompanyStatisticsPage() {
             <EmptyState compact title="Aucun produit à analyser" />
           ) : (
             <div className="chart-box">
-              <ResponsiveContainer
-                width="100%"
-                height={Math.max(260, categoryCounts.length * 48)}
-              >
+              <ResponsiveContainer width="100%" height={Math.max(260, categoryCounts.length * 48)}>
                 <BarChart data={categoryCounts} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis type="number" allowDecimals={false} />
@@ -212,7 +196,9 @@ export function CompanyStatisticsPage() {
               </div>
               <ul className="chart-legend">
                 {availability.map((item) => (
-                  <li key={item.id}>{item.name} : {item.count}</li>
+                  <li key={item.id}>
+                    {item.name} : {item.count}
+                  </li>
                 ))}
               </ul>
             </>

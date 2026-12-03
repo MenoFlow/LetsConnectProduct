@@ -1,24 +1,13 @@
 // Les paramètres du compte restent dans la coquille du rôle connecté : depuis
 // un espace protégé, aucun retour à la mise en page publique.
 import { QueryClient } from "@tanstack/react-query";
-import {
-  RouterProvider,
-  createMemoryHistory,
-  createRouter,
-} from "@tanstack/react-router";
+import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 import { useAuthStore } from "@/stores/authStore";
-import {
-  approvedCompany,
-  client,
-  fillDb,
-  owner,
-  resetStores,
-  stubFetch,
-} from "./fixtures";
+import { approvedCompany, client, fillDb, owner, resetStores, stubFetch } from "./fixtures";
 
 beforeEach(() => {
   resetStores();

@@ -1,10 +1,13 @@
 // Annuaire public des entreprises approuvées.
+import { ActionIcon } from "@/components/common/ActionIcon";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useState } from "react";
+import { BadgeCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Building2,
-  Check,
   Clock,
   Mail,
   MapPin,
@@ -18,17 +21,8 @@ import { Button } from "@/components/ui/button";
 import { PublicPage } from "@/components/layout/PublicLayout";
 import { EmptyState, Field, StatusBadge } from "@/components/common";
 import { formatPrice, pluralize } from "@/lib/format";
-import {
-  companyCategoryNames,
-  filterCompanies,
-  type CompanyQuery,
-} from "@/lib/catalog";
-import {
-  useCategories,
-  useCompanies,
-  useProducts,
-  usePublicCompanies,
-} from "@/data/repository";
+import { companyCategoryNames, filterCompanies, type CompanyQuery } from "@/lib/catalog";
+import { useCategories, useCompanies, useProducts, usePublicCompanies } from "@/data/repository";
 import type { Company, Product } from "@/types";
 
 function CompanyCard({
@@ -41,7 +35,9 @@ function CompanyCard({
   categories: { id: string; name: string }[];
 }) {
   const tables = { companies: [company], products, categories };
-  const count = products.filter((p) => p.companyId === company.id && p.status === "PUBLISHED").length;
+  const count = products.filter(
+    (p) => p.companyId === company.id && p.status === "PUBLISHED",
+  ).length;
   return (
     <article className="company-card">
       <div className="company-card-head">
@@ -65,8 +61,7 @@ function CompanyCard({
           </span>
         ))}
         {company.isVerified && (
-          <StatusBadge tone="ok">
-            <Check size={12} />
+          <StatusBadge tone="ok" icon={BadgeCheck}>
             Vérifiée
           </StatusBadge>
         )}
@@ -100,6 +95,7 @@ export function CompaniesPage() {
   const categories = useCategories();
   const tables = { companies, products, categories };
   const results = filterCompanies(tables, { ...query, search });
+  const paged = usePagination(results, { resetKey: JSON.stringify([query, search]) });
   const sectors = [
     "Tous les secteurs",
     ...Array.from(new Set(usePublicCompanies().map((c) => c.businessSector))),
@@ -173,7 +169,9 @@ export function CompaniesPage() {
             <Field label="Trier par">
               <select
                 value={query.sort ?? "Pertinence"}
-                onChange={(e) => setQuery({ ...query, sort: e.target.value as CompanyQuery["sort"] })}
+                onChange={(e) =>
+                  setQuery({ ...query, sort: e.target.value as CompanyQuery["sort"] })
+                }
               >
                 <option>Pertinence</option>
                 <option>Nom de l’entreprise</option>
@@ -200,20 +198,24 @@ export function CompaniesPage() {
                 setQuery({});
               }}
             >
+              <ActionIcon label={"Réinitialiser la recherche"} />
               Réinitialiser la recherche
             </Button>
           </EmptyState>
         ) : (
-          <div className="listing-grid">
-            {results.map((company) => (
-              <CompanyCard
-                key={company.id}
-                company={company}
-                products={products}
-                categories={categories}
-              />
-            ))}
-          </div>
+          <>
+            <div className="listing-grid">
+              {paged.rows.map((company) => (
+                <CompanyCard
+                  key={company.id}
+                  company={company}
+                  products={products}
+                  categories={categories}
+                />
+              ))}
+            </div>
+            <Pagination state={paged} label="entreprises" />
+          </>
         )}
       </main>
     </PublicPage>

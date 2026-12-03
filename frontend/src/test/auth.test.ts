@@ -41,9 +41,9 @@ describe("session", () => {
   it("refuse un mot de passe incorrect avec le message du serveur", async () => {
     stubFetch(() => json({ message: "Email ou mot de passe incorrect." }, 401));
 
-    await expect(
-      useAuthStore.getState().login("client@exemple.mg", "mauvais"),
-    ).rejects.toThrow("Email ou mot de passe incorrect.");
+    await expect(useAuthStore.getState().login("client@exemple.mg", "mauvais")).rejects.toThrow(
+      "Email ou mot de passe incorrect.",
+    );
     expect(useAuthStore.getState().user).toBeNull();
     expect(useAuthStore.getState().error).toBe("Email ou mot de passe incorrect.");
   });
@@ -127,9 +127,7 @@ describe("session", () => {
     const expired = vi.fn();
     onSessionExpired(expired);
     stubFetch((url) =>
-      url === "/api/auth/me"
-        ? json({ message: "Session expirée." }, 401)
-        : json({ users: [] }),
+      url === "/api/auth/me" ? json({ message: "Session expirée." }, 401) : json({ users: [] }),
     );
 
     await expect(useAuthStore.getState().loadSession()).resolves.toBeUndefined();

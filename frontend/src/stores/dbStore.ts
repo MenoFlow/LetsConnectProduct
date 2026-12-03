@@ -126,7 +126,8 @@ export const useDbStore = create<DbStore>()((set, get) => ({
         : [...state.categories, category],
     })),
 
-  removeCategory: (id) => set((state) => ({ categories: state.categories.filter((c) => c.id !== id) })),
+  removeCategory: (id) =>
+    set((state) => ({ categories: state.categories.filter((c) => c.id !== id) })),
 
   upsertMember: (member) =>
     set((state) => ({

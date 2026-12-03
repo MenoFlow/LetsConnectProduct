@@ -1,6 +1,7 @@
 // Messagerie en deux colonnes (contacts + conversation), partagée par les
 // espaces client et entreprise. Les données viennent du dépôt via les props ;
 // l'envoi attend la réponse du serveur.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import {
   useEffect,
   useRef,
@@ -235,7 +236,10 @@ export function ChatWorkspace({
                     variant="ghost"
                     type="button"
                     aria-current={active ? "true" : undefined}
-                    onClick={() => { onSelect(contact.conversation.id); setShowConversation(true); }}
+                    onClick={() => {
+                      onSelect(contact.conversation.id);
+                      setShowConversation(true);
+                    }}
                     className={`flex h-auto w-full items-center gap-3.5 whitespace-normal rounded-lg p-3 text-left transition-colors ${
                       active ? "border-r-4 border-chat-brand bg-muted" : "hover:bg-muted"
                     }`}
@@ -243,16 +247,20 @@ export function ChatWorkspace({
                     <Avatar name={contact.name} />
                     <span className="min-w-0 flex-1">
                       <span className="mb-1 flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-foreground">{contact.name}</span>
+                        <span className="truncate text-sm font-semibold text-foreground">
+                          {contact.name}
+                        </span>
                         {unread > 0 && !active && (
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-highlight text-[11px] font-bold text-foreground">
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-highlight text-xs font-bold text-foreground">
                             {unread}
                           </span>
                         )}
                       </span>
                       <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span className="truncate">{last?.body ?? contact.conversation.subject}</span>
-                        <span className="whitespace-nowrap text-[11px]">
+                        <span className="truncate">
+                          {last?.body ?? contact.conversation.subject}
+                        </span>
+                        <span className="whitespace-nowrap text-xs">
                           {time(last?.createdAt ?? contact.conversation.updatedAt)}
                         </span>
                       </span>
@@ -286,12 +294,20 @@ export function ChatWorkspace({
             <>
               <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-3 sm:px-6">
                 <div className="flex min-w-0 items-center gap-3">
-                  <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Retour aux contacts" onClick={() => setShowConversation(false)}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 lg:hidden"
+                    aria-label="Retour aux contacts"
+                    onClick={() => setShowConversation(false)}
+                  >
                     <ArrowLeft />
                   </Button>
                   <Avatar name={selected.name} size="lg" />
                   <div className="min-w-0">
-                    <h2 className="truncate text-base font-bold leading-tight text-foreground">{selected.name}</h2>
+                    <h2 className="truncate text-base font-bold leading-tight text-foreground">
+                      {selected.name}
+                    </h2>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
                       {selected.conversation.subject}
                     </p>
@@ -299,9 +315,13 @@ export function ChatWorkspace({
                 </div>
                 <div className="hidden shrink-0 items-center gap-4 text-xs xl:flex">
                   {badge && (
-                    <span className="rounded-lg bg-chat-peach px-3 py-1 font-medium text-foreground">{badge}</span>
+                    <span className="rounded-lg bg-chat-peach px-3 py-1 font-medium text-foreground">
+                      {badge}
+                    </span>
                   )}
-                  {selected.detail && <span className="font-medium text-muted-foreground">{selected.detail}</span>}
+                  {selected.detail && (
+                    <span className="font-medium text-muted-foreground">{selected.detail}</span>
+                  )}
                 </div>
                 {(onRename || onDelete) && (
                   <div className="flex shrink-0 items-center gap-1">
@@ -344,13 +364,17 @@ export function ChatWorkspace({
                 aria-live="polite"
               >
                 {messages.length === 0 && (
-                  <p className="text-center text-sm text-muted-foreground">Aucun message pour le moment.</p>
+                  <p className="text-center text-sm text-muted-foreground">
+                    Aucun message pour le moment.
+                  </p>
                 )}
                 {messages.map((message, index) => {
                   const own = message.senderUserId === viewerId;
                   const prev = messages[index - 1];
                   const newDay =
-                    !prev || new Date(prev.createdAt).toDateString() !== new Date(message.createdAt).toDateString();
+                    !prev ||
+                    new Date(prev.createdAt).toDateString() !==
+                      new Date(message.createdAt).toDateString();
                   return (
                     <div key={message.id} className="space-y-4">
                       {newDay && (
@@ -360,7 +384,9 @@ export function ChatWorkspace({
                           </span>
                         </div>
                       )}
-                      <div className={`flex flex-col space-y-1 ${own ? "items-end" : "items-start"}`}>
+                      <div
+                        className={`flex flex-col space-y-1 ${own ? "items-end" : "items-start"}`}
+                      >
                         <div
                           className={`max-w-md whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                             own
@@ -370,9 +396,13 @@ export function ChatWorkspace({
                         >
                           {message.body}
                         </div>
-                        <div className={`flex items-center gap-1 text-[11px] text-muted-foreground ${own ? "pr-1" : "pl-1"}`}>
+                        <div
+                          className={`flex items-center gap-1 text-xs text-muted-foreground ${own ? "pr-1" : "pl-1"}`}
+                        >
                           <time dateTime={message.createdAt}>{time(message.createdAt)}</time>
-                          {own && <CheckCheck className="size-3.5 text-chat-brand" aria-label="Envoyé" />}
+                          {own && (
+                            <CheckCheck className="size-3.5 text-chat-brand" aria-label="Envoyé" />
+                          )}
                         </div>
                       </div>
                     </div>
@@ -387,7 +417,9 @@ export function ChatWorkspace({
                   </p>
                 )}
                 <div className="flex items-center gap-3 rounded-2xl border border-border px-3 py-2 focus-within:border-chat-brand focus-within:ring-1 focus-within:ring-chat-brand">
-                  <label className="sr-only" htmlFor="chat-input">Votre message</label>
+                  <label className="sr-only" htmlFor="chat-input">
+                    Votre message
+                  </label>
                   <input
                     id="chat-input"
                     value={draft}
@@ -438,12 +470,23 @@ export function ChatWorkspace({
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal"
               />
             </label>
-            {actionError && <p className="text-sm text-destructive" role="alert">{actionError}</p>}
+            {actionError && (
+              <p className="text-sm text-destructive" role="alert">
+                {actionError}
+              </p>
+            )}
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={actionPending} onClick={() => setRenameOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={actionPending}
+                onClick={() => setRenameOpen(false)}
+              >
+                <ActionIcon label={"Annuler"} />
                 Annuler
               </Button>
               <Button type="submit" disabled={actionPending || !subjectDraft.trim()}>
+                <ActionIcon label={"Enregistrer"} />
                 {actionPending ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>
@@ -460,10 +503,15 @@ export function ChatWorkspace({
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cette conversation ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action supprimera la conversation et ses messages pour tous les participants. Elle est irréversible.
+              Cette action supprimera la conversation et ses messages pour tous les participants.
+              Elle est irréversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {actionError && <p className="text-sm text-destructive" role="alert">{actionError}</p>}
+          {actionError && (
+            <p className="text-sm text-destructive" role="alert">
+              {actionError}
+            </p>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={actionPending}>Annuler</AlertDialogCancel>
             <AlertDialogAction

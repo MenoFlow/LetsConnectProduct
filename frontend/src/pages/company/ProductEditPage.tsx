@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { EmptyState } from "@/components/common";
@@ -33,7 +34,9 @@ export function ProductEditPage() {
     return (
       <main className="container page-main">
         <p role="status">Produit supprimé. Retour au catalogue…</p>
-        <Link to="/company/produits" className="text-link">Retour aux produits</Link>
+        <Link to="/company/produits" className="text-link">
+          Retour aux produits
+        </Link>
       </main>
     );
   }
@@ -54,13 +57,17 @@ export function ProductEditPage() {
     <main className="container page-main">
       <header className="page-head">
         <h1 className="page-title">Modifier le produit</h1>
-        <Link className="text-link" to="/company/produits">Retour aux produits</Link>
+        <Link className="text-link" to="/company/produits">
+          Retour aux produits
+        </Link>
       </header>
 
       {savedId === id && (
         <p role="status" className="my-4 text-primary">
           Modifications enregistrées.{" "}
-          <Link className="text-link" to="/company/produits">Retour au catalogue</Link>
+          <Link className="text-link" to="/company/produits">
+            Retour au catalogue
+          </Link>
         </p>
       )}
 
@@ -101,6 +108,7 @@ export function ProductEditPage() {
             <p>Supprimer définitivement « {product.name} » ?</p>
             <div className="form-actions">
               <Button variant="outline" onClick={() => setDeleteId(null)}>
+                <ActionIcon label={"Annuler"} />
                 Annuler
               </Button>
               <Button
@@ -116,12 +124,14 @@ export function ProductEditPage() {
                   }
                 }}
               >
+                <ActionIcon label={"Confirmer la suppression"} />
                 Confirmer la suppression
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="outline" onClick={() => setDeleteId(id)}>
+            <ActionIcon label={"Supprimer le produit"} />
             Supprimer le produit
           </Button>
         )}

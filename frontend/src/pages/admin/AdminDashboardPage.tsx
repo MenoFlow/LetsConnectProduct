@@ -1,13 +1,10 @@
 // Écran administrateur — Tableau de bord : indicateurs, files de modération et
 // activité. Les inscriptions en attente se traitent ici même, sans changer d'écran.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { ArrowUpRight, Building2, Clock, Package, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import {
-  CompanyStatusBadge,
-  EmptyState,
-  SectionHeading,
-} from "@/components/common";
+import { CompanyStatusBadge, EmptyState, SectionHeading } from "@/components/common";
 import { AdminKpi } from "@/components/common/AdminUI";
 import { useCompanyDecision } from "@/components/common/CompanyDecision";
 import {
@@ -32,8 +29,18 @@ export function AdminDashboardPage() {
 
   const pending = companies.filter((company) => company.status === "PENDING");
   const metrics = [
-    { label: "Utilisateurs", value: users.length, icon: Users, path: "/admin/utilisateurs" as const },
-    { label: "Entreprises", value: companies.length, icon: Building2, path: "/admin/entreprises" as const },
+    {
+      label: "Utilisateurs",
+      value: users.length,
+      icon: Users,
+      path: "/admin/utilisateurs" as const,
+    },
+    {
+      label: "Entreprises",
+      value: companies.length,
+      icon: Building2,
+      path: "/admin/entreprises" as const,
+    },
     { label: "Produits", value: products.length, icon: Package, path: "/admin/produits" as const },
     {
       label: "Inscriptions en attente",
@@ -53,16 +60,9 @@ export function AdminDashboardPage() {
             className="kpi-card admin-metric"
             key={metric.label}
             to={metric.path}
-            search={
-              metric.label === "Inscriptions en attente" ? { status: "PENDING" } : {}
-            }
+            search={metric.label === "Inscriptions en attente" ? { status: "PENDING" } : {}}
           >
-            <AdminKpi
-              label={metric.label}
-              value={metric.value}
-              icon={metric.icon}
-              linked
-            />
+            <AdminKpi label={metric.label} value={metric.value} icon={metric.icon} linked />
           </Link>
         ))}
       </section>
@@ -75,9 +75,7 @@ export function AdminDashboardPage() {
           />
           <ul className="admin-status-list">
             {statuses.map((status) => {
-              const count = companies.filter(
-                (company) => company.status === status,
-              ).length;
+              const count = companies.filter((company) => company.status === status).length;
               return (
                 <li key={status}>
                   <div>
@@ -133,6 +131,7 @@ export function AdminDashboardPage() {
                       disabled={busy}
                       onClick={() => void decide(company, "APPROVED")}
                     >
+                      <ActionIcon label={"Approuver"} />
                       Approuver
                     </Button>
                     <Button
@@ -141,6 +140,7 @@ export function AdminDashboardPage() {
                       disabled={busy}
                       onClick={() => askReason(company, "REJECTED")}
                     >
+                      <ActionIcon label={"Rejeter"} />
                       Rejeter
                     </Button>
                   </div>
@@ -151,8 +151,7 @@ export function AdminDashboardPage() {
           {pending.length > 4 && (
             <p className="form-help">
               {pending.length - 4} autre{pending.length - 4 > 1 ? "s" : ""} demande
-              {pending.length - 4 > 1 ? "s" : ""} à traiter dans l’écran
-              Entreprises.
+              {pending.length - 4 > 1 ? "s" : ""} à traiter dans l’écran Entreprises.
             </p>
           )}
         </section>

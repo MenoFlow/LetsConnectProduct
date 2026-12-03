@@ -54,8 +54,9 @@ export function InfoPage({ kind }: { kind: string }) {
           {kind === "a-propos" ? (
             <>
               <p>
-                MatérialConnect rapproche les fournisseurs de matières premières (métaux, minéraux, énergie, produits agricoles
-                et d’origine animale) des acheteurs particuliers et professionnels.
+                MatérialConnect rapproche les fournisseurs de matières premières (métaux, minéraux,
+                énergie, produits agricoles et d’origine animale) des acheteurs particuliers et
+                professionnels.
               </p>
               <h2>Pour les clients</h2>
               <p>

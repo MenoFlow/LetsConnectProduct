@@ -37,7 +37,11 @@ export const PRODUCT_STATUS_LABEL: Record<ProductStatus, string> = {
   ARCHIVED: "Archivé",
 };
 
-export const AVAILABILITY_VALUES: ProductAvailability[] = ["AVAILABLE", "ON_REQUEST", "UNAVAILABLE"];
+export const AVAILABILITY_VALUES: ProductAvailability[] = [
+  "AVAILABLE",
+  "ON_REQUEST",
+  "UNAVAILABLE",
+];
 export const PRODUCT_STATUS_VALUES: ProductStatus[] = ["DRAFT", "PUBLISHED", "ARCHIVED"];
 
 /** Un produit n'est visible publiquement que s'il est publié. */

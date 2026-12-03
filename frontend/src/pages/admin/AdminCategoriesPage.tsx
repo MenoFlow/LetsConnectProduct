@@ -1,21 +1,15 @@
 // Écran administrateur — Catégories : carte d'ajout, renommage en dialogue et
+import { ActionIcon } from "@/components/common/ActionIcon";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 // suppression refusée tant que des produits y sont rattachés.
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Category } from "@/types";
 import { Button } from "@/components/ui/button";
-import {
-  EmptyState,
-  Field,
-  SectionHeading,
-} from "@/components/common";
+import { EmptyState, Field, SectionHeading } from "@/components/common";
 import { ConfirmAction, RowActions } from "@/components/common/AdminUI";
-import {
-  removeCategory,
-  upsertCategory,
-  useCategories,
-  useProducts,
-} from "@/data/repository";
+import { removeCategory, upsertCategory, useCategories, useProducts } from "@/data/repository";
 import { pluralize } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
 
@@ -38,6 +32,7 @@ function slugify(value: string): string {
 
 export function AdminCategoriesPage() {
   const categories = useCategories();
+  const paged = usePagination(categories, { resetKey: "" });
   const products = useProducts();
   const [name, setName] = useState("");
   const [addError, setAddError] = useState("");
@@ -51,9 +46,7 @@ export function AdminCategoriesPage() {
     if (!normalizeName(value)) return "Le nom de la catégorie est obligatoire.";
     if (
       categories.some(
-        (category) =>
-          category.id !== excludedId &&
-          nameKey(category.name) === nameKey(value),
+        (category) => category.id !== excludedId && nameKey(category.name) === nameKey(value),
       )
     ) {
       return "Ce nom de catégorie est déjà utilisé.";
@@ -71,15 +64,11 @@ export function AdminCategoriesPage() {
       return;
     }
     if (!id) {
-      setAddError(
-        "Le nom doit contenir au moins une lettre latine ou un chiffre.",
-      );
+      setAddError("Le nom doit contenir au moins une lettre latine ou un chiffre.");
       return;
     }
     if (categories.some((category) => category.id === id)) {
-      setAddError(
-        "Ce nom génère un identifiant déjà utilisé. Choisissez un nom plus précis.",
-      );
+      setAddError("Ce nom génère un identifiant déjà utilisé. Choisissez un nom plus précis.");
       return;
     }
     if (busy) return;
@@ -171,15 +160,12 @@ export function AdminCategoriesPage() {
           </Field>
           <div className="form-actions">
             <Button type="submit" size="sm" disabled={busy}>
+              <ActionIcon label={"Ajouter"} />
               {busy ? "Ajout…" : "Ajouter"}
             </Button>
           </div>
           {addError && (
-            <p
-              className="form-error form-full"
-              id="category-add-error"
-              role="alert"
-            >
+            <p className="form-error form-full" id="category-add-error" role="alert">
               {addError}
             </p>
           )}
@@ -230,8 +216,8 @@ export function AdminCategoriesPage() {
         {deletingCount > 0 && (
           <p className="form-help">
             Suppression impossible : {pluralize(deletingCount, "produit", "produits")}{" "}
-            {deletingCount > 1 ? "utilisent" : "utilise"} encore cette catégorie.
-            Déplacez ou supprimez ces produits d’abord.
+            {deletingCount > 1 ? "utilisent" : "utilise"} encore cette catégorie. Déplacez ou
+            supprimez ces produits d’abord.
           </p>
         )}
       </ConfirmAction>
@@ -249,54 +235,52 @@ export function AdminCategoriesPage() {
             compact
           />
         ) : (
-          <ul className="admin-category-list">
-            {categories.map((category) => {
-              const relatedProducts = products.filter(
-                (product) => product.categoryId === category.id,
-              );
-              const companyCount = new Set(
-                relatedProducts.map((product) => product.companyId),
-              ).size;
-              const productCount = relatedProducts.length;
+          <>
+            <ul className="admin-category-list">
+              {paged.rows.map((category) => {
+                const relatedProducts = products.filter(
+                  (product) => product.categoryId === category.id,
+                );
+                const companyCount = new Set(relatedProducts.map((product) => product.companyId))
+                  .size;
+                const productCount = relatedProducts.length;
 
-              return (
-                <li className="admin-category-row" key={category.id}>
-                  <div>
-                    <strong>{category.name}</strong>
-                    <p className="text-muted-foreground">
-                      {pluralize(productCount, "produit", "produits")} ·{" "}
-                      {pluralize(
-                        companyCount,
-                        "entreprise concernée",
-                        "entreprises concernées",
-                      )}
-                    </p>
-                  </div>
-                  <div className="table-actions">
-                    <RowActions
-                      name={category.name}
-                      disabled={busy}
-                      items={[
-                        {
-                          label: "Renommer",
-                          action: () => {
-                            setRenameDraft(category.name);
-                            setRenameError("");
-                            setRenaming(category);
+                return (
+                  <li className="admin-category-row" key={category.id}>
+                    <div>
+                      <strong>{category.name}</strong>
+                      <p className="text-muted-foreground">
+                        {pluralize(productCount, "produit", "produits")} ·{" "}
+                        {pluralize(companyCount, "entreprise concernée", "entreprises concernées")}
+                      </p>
+                    </div>
+                    <div className="table-actions">
+                      <RowActions
+                        name={category.name}
+                        disabled={busy}
+                        items={[
+                          {
+                            label: "Renommer",
+                            action: () => {
+                              setRenameDraft(category.name);
+                              setRenameError("");
+                              setRenaming(category);
+                            },
                           },
-                        },
-                        {
-                          label: "Supprimer",
-                          destructive: true,
-                          action: () => setDeleting(category),
-                        },
-                      ]}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                          {
+                            label: "Supprimer",
+                            destructive: true,
+                            action: () => setDeleting(category),
+                          },
+                        ]}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Pagination state={paged} label="catégories" />
+          </>
         )}
       </section>
     </main>

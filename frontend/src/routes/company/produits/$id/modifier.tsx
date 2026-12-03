@@ -6,6 +6,7 @@ import { ProductEditPage } from "@/pages/company/ProductEditPage";
 export const Route = createFileRoute("/company/produits/$id/modifier")({
   ssr: false,
   beforeLoad: requireRole(["COMPANY"], "company.products.write"),
-  head: ({ params }) => pageHead(`Modifier le produit ${params.id}`, "Mettez à jour une fiche produit."),
+  head: ({ params }) =>
+    pageHead(`Modifier le produit ${params.id}`, "Mettez à jour une fiche produit."),
   component: ProductEditPage,
 });

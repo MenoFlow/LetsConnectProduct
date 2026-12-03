@@ -1,9 +1,6 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
-import {
-  useCurrentCompany,
-  useMyRole,
-  updateCompany,
-} from "@/data/repository";
+import { useCurrentCompany, useMyRole, updateCompany } from "@/data/repository";
 import { CompanyStatusBadge, EmptyState, Field } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api";
@@ -11,14 +8,7 @@ import type { Company } from "@/types";
 
 type ProfileDraft = Pick<
   Company,
-  | "name"
-  | "businessSector"
-  | "description"
-  | "address"
-  | "city"
-  | "country"
-  | "phone"
-  | "email"
+  "name" | "businessSector" | "description" | "address" | "city" | "country" | "phone" | "email"
 > & {
   website: string;
   hours: string;
@@ -110,8 +100,12 @@ function ProfileEditor({ company }: { company: Company }) {
       </div>
 
       <div className="form-full info-list">
-        <p>Slug : <strong>{company.slug}</strong></p>
-        <p>Statut : <CompanyStatusBadge status={company.status} /></p>
+        <p>
+          Slug : <strong>{company.slug}</strong>
+        </p>
+        <p>
+          Statut : <CompanyStatusBadge status={company.status} />
+        </p>
         <p className="form-help">Le statut est décidé par l’administrateur.</p>
       </div>
 
@@ -136,9 +130,11 @@ function ProfileEditor({ company }: { company: Company }) {
             setSaved(false);
           }}
         >
+          <ActionIcon label={"Réinitialiser"} />
           Réinitialiser
         </Button>
         <Button type="submit" disabled={saving}>
+          <ActionIcon label={"Enregistrer le profil"} />
           {saving ? "Enregistrement…" : "Enregistrer le profil"}
         </Button>
       </div>

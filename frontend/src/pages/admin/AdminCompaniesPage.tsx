@@ -1,24 +1,13 @@
 // Écran administrateur — Entreprises : validation, rejet, suspension, réactivation.
 // Barre d'outils unique, motif de décision visible et confirmation modale pour
 // toute action défavorable.
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  CompanyStatusBadge,
-  Field,
-} from "@/components/common";
-import {
-  AdminToolbar,
-  RowActions,
-  useAdminPagination,
-} from "@/components/common/AdminUI";
+import { CompanyStatusBadge, Field, BooleanBadge } from "@/components/common";
+import { AdminToolbar, RowActions, useAdminPagination } from "@/components/common/AdminUI";
 import { useCompanyDecision } from "@/components/common/CompanyDecision";
-import {
-  getUser,
-  useCompanies,
-  useProducts,
-  useUsers,
-} from "@/data/repository";
+import { getUser, useCompanies, useProducts, useUsers } from "@/data/repository";
 import { formatDate } from "@/lib/format";
 import type { CompanyStatus } from "@/types";
 
@@ -79,10 +68,7 @@ export function AdminCompaniesPage() {
         }
         filters={
           <Field label="Statut">
-            <select
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
+            <select value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="">Tous</option>
               {statuses.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -111,8 +97,7 @@ export function AdminCompaniesPage() {
           <tbody>
             {pagination.rows.map((company) => {
               const owner =
-                users.find((user) => user.id === company.ownerId) ??
-                getUser(company.ownerId);
+                users.find((user) => user.id === company.ownerId) ?? getUser(company.ownerId);
 
               return (
                 <tr key={company.id}>
@@ -125,48 +110,40 @@ export function AdminCompaniesPage() {
                   </td>
                   <td>{company.businessSector}</td>
                   <td>
-                    {owner
-                      ? `${owner.firstName} ${owner.lastName}`
-                      : "Propriétaire introuvable"}
+                    {owner ? `${owner.firstName} ${owner.lastName}` : "Propriétaire introuvable"}
                   </td>
                   <td>
                     <CompanyStatusBadge status={company.status} />
                   </td>
-                  <td>{company.isVerified ? "Oui" : "Non"}</td>
                   <td>
-                    {products.filter((p) => p.companyId === company.id).length}
+                    <BooleanBadge value={company.isVerified} yes="Vérifiée" no="Non vérifiée" />
                   </td>
+                  <td>{products.filter((p) => p.companyId === company.id).length}</td>
                   <td>{formatDate(company.createdAt)}</td>
                   <td>
                     <div className="table-actions">
-                      {(company.status === "PENDING" ||
-                        company.status === "REJECTED") && (
+                      {(company.status === "PENDING" || company.status === "REJECTED") && (
                         <Button
                           size="sm"
                           disabled={busy}
                           onClick={() => void decide(company, "APPROVED")}
                         >
+                          <ActionIcon label={"Valider"} />
                           Valider
                         </Button>
                       )}
-                      {(company.status === "PENDING" ||
-                        company.status === "APPROVED") && (
+                      {(company.status === "PENDING" || company.status === "APPROVED") && (
                         <RowActions
                           name={company.name}
                           disabled={busy}
                           items={[
                             {
-                              label:
-                                company.status === "PENDING"
-                                  ? "Rejeter"
-                                  : "Suspendre",
+                              label: company.status === "PENDING" ? "Rejeter" : "Suspendre",
                               destructive: true,
                               action: () =>
                                 askReason(
                                   company,
-                                  company.status === "PENDING"
-                                    ? "REJECTED"
-                                    : "SUSPENDED",
+                                  company.status === "PENDING" ? "REJECTED" : "SUSPENDED",
                                 ),
                             },
                           ]}
@@ -178,6 +155,7 @@ export function AdminCompaniesPage() {
                           disabled={busy}
                           onClick={() => void decide(company, "APPROVED")}
                         >
+                          <ActionIcon label={"Réactiver"} />
                           Réactiver
                         </Button>
                       )}

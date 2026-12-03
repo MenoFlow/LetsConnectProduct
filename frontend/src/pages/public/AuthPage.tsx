@@ -137,10 +137,18 @@ export function AuthPage({ signup = false }: { signup?: boolean }) {
             {signup && role === "client" && (
               <div className="form-grid">
                 <Field label="Prénom">
-                  <input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Votre prénom" />
+                  <input
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Votre prénom"
+                  />
                 </Field>
                 <Field label="Nom">
-                  <input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Votre nom" />
+                  <input
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Votre nom"
+                  />
                 </Field>
               </div>
             )}
@@ -156,7 +164,11 @@ export function AuthPage({ signup = false }: { signup?: boolean }) {
                 </Field>
                 <div className="form-grid">
                   <Field label="Ville">
-                    <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ville" />
+                    <input
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Ville"
+                    />
                   </Field>
                   <Field label="Secteur">
                     <select value={sector} onChange={(e) => setSector(e.target.value)}>
@@ -196,7 +208,11 @@ export function AuthPage({ signup = false }: { signup?: boolean }) {
             </Field>
             {signup ? (
               <label className="check-row">
-                <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                />
                 <span>
                   J’accepte les <Link to="/conditions">conditions d’utilisation</Link>.
                 </span>

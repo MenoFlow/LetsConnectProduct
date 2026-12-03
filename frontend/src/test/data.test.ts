@@ -63,9 +63,7 @@ describe("visibilité publique du catalogue", () => {
   });
 
   it("liste les produits d'une seule entreprise", () => {
-    expect(listProductsByCompany("c-pending").map((product) => product.id)).toEqual([
-      "p-karibo",
-    ]);
+    expect(listProductsByCompany("c-pending").map((product) => product.id)).toEqual(["p-karibo"]);
   });
 
   it("met à jour la conversation et ajoute le message confirmé par le serveur", async () => {

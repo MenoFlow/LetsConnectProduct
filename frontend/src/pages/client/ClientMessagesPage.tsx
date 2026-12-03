@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -37,12 +38,10 @@ export function ClientMessagesPage({ selectedId }: { selectedId?: string } = {})
 
   if (!user) return null;
 
-  const sortedConversations = [...conversations].sort(
-    (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+  const sortedConversations = [...conversations].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
   );
-  const validCompany = publicCompanies.some(
-    (company) => company.id === companyId,
-  );
+  const validCompany = publicCompanies.some((company) => company.id === companyId);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,7 +74,9 @@ export function ClientMessagesPage({ selectedId }: { selectedId?: string } = {})
     <>
       <ChatWorkspace
         title="Conversations avec les fournisseurs"
-        action={<ChatPrimaryButton onClick={() => setOpen(true)}>Nouveau message</ChatPrimaryButton>}
+        action={
+          <ChatPrimaryButton onClick={() => setOpen(true)}>Nouveau message</ChatPrimaryButton>
+        }
         contacts={sortedConversations.map((conversation) => {
           const company = companies.find((item) => item.id === conversation.companyId);
           return {
@@ -155,10 +156,9 @@ export function ClientMessagesPage({ selectedId }: { selectedId?: string } = {})
               )}
               <Button
                 type="submit"
-                disabled={
-                  submitting || !validCompany || !subject.trim() || !body.trim()
-                }
+                disabled={submitting || !validCompany || !subject.trim() || !body.trim()}
               >
+                <ActionIcon label={"Envoyer"} />
                 {submitting ? "Envoi en cours…" : "Envoyer"}
               </Button>
             </div>

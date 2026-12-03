@@ -105,18 +105,13 @@ const COMPANY_PATCH_KEYS = [
   "coverImage",
 ] as const;
 
-export const updateCompany = async (
-  id: string,
-  patch: Partial<Company>,
-): Promise<Company> => {
+export const updateCompany = async (id: string, patch: Partial<Company>): Promise<Company> => {
   const body: Record<string, unknown> = {};
   for (const key of COMPANY_PATCH_KEYS) {
     const value = patch[key];
     if (value !== undefined) body[key] = value;
   }
-  const saved = normalizeCompany(
-    await api<Company>(`/companies/${id}`, { method: "PATCH", body }),
-  );
+  const saved = normalizeCompany(await api<Company>(`/companies/${id}`, { method: "PATCH", body }));
   db().updateCompany(id, saved);
   return saved;
 };
@@ -149,9 +144,7 @@ export const listCompanyMembersForUser = (userId: string): CompanyMember[] =>
   db().companyMembers.filter((m) => m.userId === userId);
 export const useCompanyMembers = (): CompanyMember[] => useDbStore((s) => s.companyMembers);
 
-export const addMember = async (
-  member: Omit<CompanyMember, "id">,
-): Promise<CompanyMember> => {
+export const addMember = async (member: Omit<CompanyMember, "id">): Promise<CompanyMember> => {
   const saved = await api<CompanyMember>("/members", { method: "POST", body: member });
   db().upsertMember(saved);
   return saved;
@@ -293,14 +286,11 @@ export const isCompanyPubliclyListed = (company: Company | undefined): boolean =
 export const isProductPubliclyListed = (product: Product): boolean =>
   product.status === "PUBLISHED" && isCompanyPubliclyListed(getCompany(product.companyId));
 
-export const listPublicCompanies = (): Company[] =>
-  listCompanies().filter(isCompanyPubliclyListed);
+export const listPublicCompanies = (): Company[] => listCompanies().filter(isCompanyPubliclyListed);
 export const listPublicProducts = (): Product[] => listProducts().filter(isProductPubliclyListed);
 
-export const usePublicCompanies = (): Company[] =>
-  useCompanies().filter(isCompanyPubliclyListed);
-export const usePublicProducts = (): Product[] =>
-  useProducts().filter(isProductPubliclyListed);
+export const usePublicCompanies = (): Company[] => useCompanies().filter(isCompanyPubliclyListed);
+export const usePublicProducts = (): Product[] => useProducts().filter(isProductPubliclyListed);
 
 // ---------------------------------------------------------------- Statistiques
 
@@ -432,11 +422,8 @@ export function useConversationsForCurrentUser(): Conversation[] {
   );
 }
 
-export const sendMessage = async (
-  conversationId: string,
-  body: string,
-): Promise<MessageRecord> => {
-  const result = await emitRealtime<{conversation:Conversation;message:MessageRecord}>(
+export const sendMessage = async (conversationId: string, body: string): Promise<MessageRecord> => {
+  const result = await emitRealtime<{ conversation: Conversation; message: MessageRecord }>(
     "message:create",
     { conversationId, body },
   );
@@ -452,7 +439,7 @@ export const startConversation = async (input: {
   subject: string;
   body: string;
 }): Promise<string> => {
-  const created = await emitRealtime<Conversation & {messages:MessageRecord[]}>(
+  const created = await emitRealtime<Conversation & { messages: MessageRecord[] }>(
     "conversation:create",
     { companyId: input.companyId, subject: input.subject, body: input.body },
   );
@@ -480,7 +467,7 @@ export const markConversationRead = async (id: string): Promise<void> => {
 };
 
 export const editMessage = async (id: string, body: string): Promise<MessageRecord> => {
-  const result = await emitRealtime<{conversation:Conversation;message:MessageRecord}>(
+  const result = await emitRealtime<{ conversation: Conversation; message: MessageRecord }>(
     "message:edit",
     { id, body },
   );
@@ -489,6 +476,8 @@ export const editMessage = async (id: string, body: string): Promise<MessageReco
 };
 
 export const deleteMessage = async (id: string): Promise<void> => {
-  await emitRealtime<{conversation:Conversation;message:MessageRecord}>("message:delete", { id });
+  await emitRealtime<{ conversation: Conversation; message: MessageRecord }>("message:delete", {
+    id,
+  });
   db().removeMessage(id);
 };

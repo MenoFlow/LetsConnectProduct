@@ -9,10 +9,7 @@ import type { UserRole } from "@/types";
 
 /** Page d'accueil de l'espace d'un utilisateur, typée pour le routeur. */
 export type HomeRoute =
-  | "/admin/dashboard"
-  | "/company/dashboard"
-  | "/client/dashboard"
-  | "/connexion";
+  "/admin/dashboard" | "/company/dashboard" | "/client/dashboard" | "/connexion";
 
 export function homeRoute(role: UserRole | undefined): HomeRoute {
   if (role === "ADMIN") return "/admin/dashboard";

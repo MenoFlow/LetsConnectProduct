@@ -1,3 +1,6 @@
+import { ActionIcon } from "@/components/common/ActionIcon";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -7,12 +10,7 @@ import {
   upsertProduct,
   removeProduct,
 } from "@/data/repository";
-import {
-  AvailabilityBadge,
-  EmptyState,
-  Field,
-  ProductStatusBadge,
-} from "@/components/common";
+import { AvailabilityBadge, EmptyState, Field, ProductStatusBadge } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -51,6 +49,7 @@ export function CompanyProductsPage() {
       (!category || product.categoryId === category) &&
       (!status || product.status === status),
   );
+  const paged = usePagination(filtered, { resetKey: "" });
   const productToDelete = owned.find((product) => product.id === pendingDelete);
 
   return (
@@ -58,7 +57,10 @@ export function CompanyProductsPage() {
       <header className="page-head">
         <h1 className="page-title">Mes produits</h1>
         <Button asChild>
-          <Link to="/company/produits/nouveau">Nouveau produit</Link>
+          <Link to="/company/produits/nouveau">
+            <ActionIcon label={"Nouveau produit"} />
+            Nouveau produit
+          </Link>
         </Button>
       </header>
 
@@ -75,7 +77,9 @@ export function CompanyProductsPage() {
           <select value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="">Toutes les catégories</option>
             {categories.map((item) => (
-              <option key={item.id} value={item.id}>{item.name}</option>
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
             ))}
           </select>
         </Field>
@@ -83,7 +87,9 @@ export function CompanyProductsPage() {
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="">Tous les statuts</option>
             {statuses.map((value) => (
-              <option key={value} value={value}>{PRODUCT_STATUS_LABEL[value]}</option>
+              <option key={value} value={value}>
+                {PRODUCT_STATUS_LABEL[value]}
+              </option>
             ))}
           </select>
         </Field>
@@ -98,6 +104,7 @@ export function CompanyProductsPage() {
           <p>Supprimer définitivement « {productToDelete.name} » ?</p>
           <div className="form-actions">
             <Button variant="outline" onClick={() => setPendingDelete(null)}>
+              <ActionIcon label={"Annuler"} />
               Annuler
             </Button>
             <Button
@@ -106,6 +113,7 @@ export function CompanyProductsPage() {
                 setPendingDelete(null);
               }}
             >
+              <ActionIcon label={"Confirmer la suppression"} />
               Confirmer la suppression
             </Button>
           </div>
@@ -124,7 +132,10 @@ export function CompanyProductsPage() {
           description="Ajoutez votre première matière première au catalogue."
         >
           <Button asChild>
-            <Link to="/company/produits/nouveau">Ajouter un produit</Link>
+            <Link to="/company/produits/nouveau">
+              <ActionIcon label={"Ajouter un produit"} />
+              Ajouter un produit
+            </Link>
           </Button>
         </EmptyState>
       ) : filtered.length === 0 ? (
@@ -137,6 +148,7 @@ export function CompanyProductsPage() {
               setStatus("");
             }}
           >
+            <ActionIcon label={"Réinitialiser les filtres"} />
             Réinitialiser les filtres
           </Button>
         </EmptyState>
@@ -155,7 +167,7 @@ export function CompanyProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((product) => (
+              {paged.rows.map((product) => (
                 <tr key={product.id}>
                   <td>
                     <strong>{product.name}</strong>
@@ -169,16 +181,20 @@ export function CompanyProductsPage() {
                     {categories.find((item) => item.id === product.categoryId)?.name ??
                       "Catégorie inconnue"}
                   </td>
-                  <td className="whitespace-nowrap">{formatPrice(product.unitPrice)} / {product.unit}</td>
-                  <td><AvailabilityBadge availability={product.availability} /></td>
-                  <td><ProductStatusBadge status={product.status} /></td>
+                  <td className="whitespace-nowrap">
+                    {formatPrice(product.unitPrice)} / {product.unit}
+                  </td>
+                  <td>
+                    <AvailabilityBadge availability={product.availability} />
+                  </td>
+                  <td>
+                    <ProductStatusBadge status={product.status} />
+                  </td>
                   <td className="whitespace-nowrap">
                     <div className="table-actions flex flex-wrap gap-2">
                       <Button asChild variant="outline" size="sm">
-                        <Link
-                          to="/company/produits/$id/modifier"
-                          params={{ id: product.id }}
-                        >
+                        <Link to="/company/produits/$id/modifier" params={{ id: product.id }}>
+                          <ActionIcon label={"Modifier"} />
                           Modifier
                         </Link>
                       </Button>
@@ -194,6 +210,7 @@ export function CompanyProductsPage() {
                           )
                         }
                       >
+                        <ActionIcon label={"Publier"} />
                         {product.status === "PUBLISHED" ? "Archiver" : "Publier"}
                       </Button>
                       <Button
@@ -202,6 +219,7 @@ export function CompanyProductsPage() {
                         className="text-destructive"
                         onClick={() => setPendingDelete(product.id)}
                       >
+                        <ActionIcon label={"Supprimer"} />
                         Supprimer
                       </Button>
                     </div>
@@ -210,6 +228,7 @@ export function CompanyProductsPage() {
               ))}
             </tbody>
           </table>
+          <Pagination state={paged} label="produits" />
         </div>
       )}
     </main>
