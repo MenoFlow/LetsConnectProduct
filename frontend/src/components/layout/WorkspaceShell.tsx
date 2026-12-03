@@ -1,8 +1,16 @@
 // Coquille des espaces protégés (client, entreprise, administrateur).
 // Les trois espaces la partagent ; chacun fournit sa navigation.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { ArrowRight, Building2, LogOut, Settings, ChevronDown } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  LogOut,
+  Settings,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -44,10 +52,13 @@ export function WorkspaceShell({
 }) {
   const user = useCurrentUser();
   const logout = useLogout();
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className={`workspace ${admin ? "admin-workspace" : ""}`}>
-      <aside className="workspace-sidebar">
+    <div
+      className={`workspace ${admin ? "admin-workspace" : ""} ${collapsed ? "workspace-collapsed" : ""}`}
+    >
+      <aside className="workspace-sidebar" id="workspace-navigation">
         <Logo />
         {organization && (
           <div className="organization">
@@ -64,31 +75,51 @@ export function WorkspaceShell({
           {nav.map((item) => (
             <Link
               key={item.label}
+              aria-label={item.label}
+              title={collapsed ? item.label : undefined}
               to={item.to}
               {...(item.exact ? { activeOptions: { exact: true } } : {})}
             >
               <item.icon />
-              {item.label}
+              <span className="workspace-nav-label">{item.label}</span>
               {!!item.badge && item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
             </Link>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <Link to="/parametres">
+          <Link
+            to="/parametres"
+            aria-label="Paramètres"
+            title={collapsed ? "Paramètres" : undefined}
+          >
             <Settings />
-            Paramètres
+            <span className="workspace-nav-label">Paramètres</span>
           </Link>
-          <Link to="/">
+          <Link to="/" aria-label="Retour au site" title={collapsed ? "Retour au site" : undefined}>
             <ArrowRight />
-            Retour au site
+            <span className="workspace-nav-label">Retour au site</span>
           </Link>
         </div>
       </aside>
       <div className="workspace-body">
         <header className="workspace-header">
-          <div className="workspace-heading">
-            <span className="text-muted-foreground">{eyebrow}</span>
-            {admin ? <h1>{title}</h1> : <strong>{title}</strong>}
+          <div className="workspace-title-group">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="workspace-collapse-toggle"
+              aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
+              title={collapsed ? "Déplier la navigation" : "Replier la navigation"}
+              aria-expanded={!collapsed}
+              aria-controls="workspace-navigation"
+              onClick={() => setCollapsed((value) => !value)}
+            >
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </Button>
+            <div className="workspace-heading">
+              <span className="text-muted-foreground">{eyebrow}</span>
+              {admin ? <h1>{title}</h1> : <strong>{title}</strong>}
+            </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

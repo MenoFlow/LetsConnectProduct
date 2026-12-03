@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Building2,
   Check,
-  Download,
   MapPin,
   MessageSquare,
   Package,
@@ -32,6 +31,7 @@ import {
 import type { Product } from "@/types";
 import { formatPrice } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
+import { sortProducts, type ProductSort } from "@/lib/productSort";
 
 /** Ajoute au panier en attendant la réponse du serveur, et rapporte l'échec. */
 function useAddToCart(product: Product | undefined) {
@@ -59,21 +59,27 @@ export function CatalogPage() {
   const [category, setCategory] = useState("Tous les produits");
   const [filters, setFilters] = useState(false);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ProductSort>("recent");
   const [query, setQuery] = useState<ProductQuery>({});
   const companies = useCompanies();
   const products = useProducts();
   const categories = useCategories();
   const tables = { companies, products, categories };
-  const results = filterProducts(tables, {
-    ...query,
-    category: category === "Tous les produits" ? undefined : category,
-    search,
+  const results = sortProducts(
+    filterProducts(tables, {
+      ...query,
+      category: category === "Tous les produits" ? undefined : category,
+      search,
+    }),
+    sort,
+  );
+  const paged = usePagination(results, {
+    resetKey: JSON.stringify([query, category, search, sort]),
   });
-  const paged = usePagination(results, { resetKey: JSON.stringify([query, category, search]) });
 
   return (
     <PublicPage>
-      <main className="container page-main">
+      <main className="container page-main catalogue-page">
         <div className="breadcrumb">
           <Link to="/">Accueil</Link>
           <span>›</span>
@@ -104,27 +110,6 @@ export function CatalogPage() {
             </Button>
           </div>
         </div>
-        <div className="category-tabs">
-          <Button
-            key="all"
-            variant={category === "Tous les produits" ? "default" : "outline"}
-            onClick={() => setCategory("Tous les produits")}
-            aria-pressed={category === "Tous les produits"}
-          >
-            <ActionIcon label={"Tous les produits"} />
-            Tous les produits
-          </Button>
-          {categories.map((c) => (
-            <Button
-              key={c.id}
-              variant={category === c.name ? "default" : "outline"}
-              onClick={() => setCategory(c.name)}
-              aria-pressed={category === c.name}
-            >
-              {c.name}
-            </Button>
-          ))}
-        </div>
         <div className="catalog-controls">
           <div className="search-field">
             <Search />
@@ -135,19 +120,55 @@ export function CatalogPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <Button variant="outline" onClick={() => setFilters(!filters)} aria-expanded={filters}>
+          <Button
+            className="catalog-filter-toggle"
+            variant="outline"
+            onClick={() => setFilters(!filters)}
+            aria-expanded={filters}
+            aria-controls="catalog-filters"
+          >
             <SlidersHorizontal />
             Filtres
           </Button>
           <Button variant="outline" asChild>
             <Link to="/entreprises">
-              <Download />
+              <Building2 />
               Annuaire des entreprises
             </Link>
           </Button>
         </div>
-        {filters && (
-          <div className="filters">
+        <div className="catalog-layout">
+          <aside
+            id="catalog-filters"
+            className={`catalog-facets ${filters ? "is-open" : ""}`}
+            aria-label="Filtres du catalogue"
+          >
+            <div className="catalog-facets-heading">
+              <strong>Filtres</strong>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery({});
+                  setCategory("Tous les produits");
+                  setSearch("");
+                }}
+              >
+                Effacer
+              </Button>
+            </div>
+            <Field label="Catégorie">
+              <select
+                aria-label="Catégorie"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option>Tous les produits</option>
+                {categories.map((c) => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </Field>
             <Field label="Localisation">
               <input
                 placeholder="Ville ou région"
@@ -157,6 +178,7 @@ export function CatalogPage() {
             </Field>
             <Field label="Disponibilité">
               <select
+                aria-label="Disponibilité"
                 value={query.availability ?? "Toutes les disponibilités"}
                 onChange={(e) => setQuery({ ...query, availability: e.target.value })}
               >
@@ -180,48 +202,75 @@ export function CatalogPage() {
                 }
               />
             </Field>
-          </div>
-        )}
-        <div className="catalog-summary">
-          <div>
-            <h2>Catalogue des produits</h2>
-            <p>{category === "Tous les produits" ? "Toutes les matières premières" : category}</p>
-          </div>
-          <span className="text-muted-foreground">
-            {pluralize(results.length, "produit", "produits")}
-          </span>
-        </div>
-        {results.length === 0 ? (
-          <EmptyState
-            title={search ? "Aucun résultat" : "Aucun produit ne correspond aux filtres"}
-            description={
-              search
-                ? `Aucun produit ne correspond à « ${search} ».`
-                : "Modifiez la catégorie, la disponibilité, la localisation ou le prix maximum."
-            }
-          >
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch("");
-                setQuery({});
-                setCategory("Tous les produits");
-              }}
-            >
-              <ActionIcon label={"Réinitialiser la recherche"} />
-              Réinitialiser la recherche
-            </Button>
-          </EmptyState>
-        ) : (
-          <>
-            <div className="listing-grid">
-              {paged.rows.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+          </aside>
+          <section className="catalog-results" aria-label="Résultats du catalogue">
+            <div className="catalog-summary">
+              <div>
+                <h2>Catalogue des produits</h2>
+                <p>
+                  {category === "Tous les produits" ? "Toutes les matières premières" : category}
+                </p>
+              </div>
+              <div className="catalog-results-tools">
+                <span className="text-muted-foreground" role="status">
+                  {pluralize(results.length, "produit", "produits")}
+                </span>
+                <Field label="Trier par">
+                  <select
+                    aria-label="Trier par"
+                    value={sort}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (
+                        value === "recent" ||
+                        value === "price-asc" ||
+                        value === "price-desc" ||
+                        value === "name"
+                      )
+                        setSort(value);
+                    }}
+                  >
+                    <option value="recent">Nouveautés</option>
+                    <option value="price-asc">Prix croissant</option>
+                    <option value="price-desc">Prix décroissant</option>
+                    <option value="name">Nom : A à Z</option>
+                  </select>
+                </Field>
+              </div>
             </div>
-            <Pagination state={paged} label="produits" />
-          </>
-        )}
+            {results.length === 0 ? (
+              <EmptyState
+                title={search ? "Aucun résultat" : "Aucun produit ne correspond aux filtres"}
+                description={
+                  search
+                    ? `Aucun produit ne correspond à « ${search} ».`
+                    : "Modifiez la catégorie, la disponibilité, la localisation ou le prix maximum."
+                }
+              >
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setQuery({});
+                    setCategory("Tous les produits");
+                  }}
+                >
+                  <ActionIcon label={"Réinitialiser la recherche"} />
+                  Réinitialiser la recherche
+                </Button>
+              </EmptyState>
+            ) : (
+              <>
+                <div className="listing-grid">
+                  {paged.rows.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                <Pagination state={paged} label="produits" />
+              </>
+            )}
+          </section>
+        </div>
       </main>
     </PublicPage>
   );
