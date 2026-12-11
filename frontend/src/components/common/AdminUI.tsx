@@ -3,8 +3,16 @@
 // Les cinq écrans partagent ces éléments pour rester cohérents.
 import { ActionIcon } from "@/components/common/ActionIcon";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ArrowUpRight,
+  Download,
+  MoreHorizontal,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,8 +30,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/common";
 import { Pagination } from "@/components/common/Pagination";
+import { KpiTrendBadge } from "@/components/common/KpiTrendBadge";
 import { usePagination } from "@/hooks/usePagination";
+import { useSearchShortcut } from "@/hooks/useSearchShortcut";
 import { pluralize } from "@/lib/format";
+import type { PeriodTrend } from "@/lib/kpiTrend";
+import { downloadCsv, type TableSort, type TableValue } from "@/lib/table";
 
 /** Confirmation modale : focus rendu à l'élément d'origine à la fermeture. */
 export function ConfirmAction({
@@ -165,16 +177,24 @@ export function AdminToolbar({
   onReset?: () => void;
   resetLabel?: string;
 }) {
+  const searchRef = useSearchShortcut<HTMLInputElement>();
+
   return (
     <section className="admin-toolbar" aria-label="Recherche et filtres">
       <div className="admin-toolbar-fields">
         <Field label={searchLabel}>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder={placeholder}
-          />
+          <div className="search-shortcut-field">
+            <input
+              ref={searchRef}
+              type="search"
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
+              placeholder={placeholder}
+            />
+            <kbd aria-hidden="true" title="Raccourci de recherche">
+              /
+            </kbd>
+          </div>
         </Field>
         {filters}
       </div>
@@ -205,11 +225,15 @@ export function AdminKpi({
   value,
   icon: Icon,
   linked = false,
+  trend,
+  trendPeriod = "30 jours précédents",
 }: {
   label: string;
   value: number;
   icon?: LucideIcon;
   linked?: boolean;
+  trend?: PeriodTrend;
+  trendPeriod?: string;
 }) {
   return (
     <>
@@ -220,7 +244,80 @@ export function AdminKpi({
         </div>
       )}
       <h3 className="kpi-label">{label}</h3>
-      <strong className="admin-number">{value}</strong>
+      <div className="admin-kpi-value">
+        <strong className="admin-number">{value}</strong>
+        {trend && <KpiTrendBadge trend={trend} periodLabel={trendPeriod} />}
+      </div>
     </>
+  );
+}
+
+/** En-tête triable avec état annoncé aux technologies d'assistance. */
+export function SortableTh<K extends string>({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  numeric = false,
+}: {
+  label: string;
+  sortKey: K;
+  sort: TableSort<K> | null;
+  onSort: (sort: TableSort<K>) => void;
+  numeric?: boolean;
+}) {
+  const active = sort?.key === sortKey;
+  const direction = active ? sort.direction : "asc";
+  const Icon = !active ? ArrowUpDown : direction === "asc" ? ArrowUp : ArrowDown;
+
+  return (
+    <th
+      scope="col"
+      className={numeric ? "numeric-cell" : undefined}
+      aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        className="table-sort-button"
+        aria-label={`Trier par ${label}`}
+        onClick={() =>
+          onSort({
+            key: sortKey,
+            direction: active && direction === "asc" ? "desc" : "asc",
+          })
+        }
+      >
+        <span>{label}</span>
+        <Icon aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
+/** Exporte toutes les lignes filtrées et triées, pas seulement la page visible. */
+export function CsvExportButton({
+  filename,
+  headers,
+  rows,
+}: {
+  filename: string;
+  headers: readonly string[];
+  rows: readonly (readonly TableValue[])[];
+}) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      onClick={() => {
+        downloadCsv(filename, headers, rows);
+        toast.success(
+          `${rows.length} ligne${rows.length > 1 ? "s" : ""} exportée${rows.length > 1 ? "s" : ""}.`,
+        );
+      }}
+    >
+      <Download />
+      Exporter CSV
+    </Button>
   );
 }

@@ -1,17 +1,22 @@
-// Écran administrateur — Catégories : carte d'ajout, renommage en dialogue et
+// Écran administrateur — Catégories : ajout, renommage et suppression protégée.
 import { ActionIcon } from "@/components/common/ActionIcon";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/usePagination";
-// suppression refusée tant que des produits y sont rattachés.
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Category } from "@/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Field, SectionHeading } from "@/components/common";
-import { ConfirmAction, RowActions } from "@/components/common/AdminUI";
+import {
+  ConfirmAction,
+  CsvExportButton,
+  RowActions,
+  SortableTh,
+} from "@/components/common/AdminUI";
 import { removeCategory, upsertCategory, useCategories, useProducts } from "@/data/repository";
 import { pluralize } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
+import { sortTableRows, type TableSort } from "@/lib/table";
 
 function normalizeName(value: string): string {
   return value.trim().replace(/\s+/g, " ");
@@ -30,9 +35,10 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+type CategorySortKey = "name" | "products" | "companies";
+
 export function AdminCategoriesPage() {
   const categories = useCategories();
-  const paged = usePagination(categories, { resetKey: "" });
   const products = useProducts();
   const [name, setName] = useState("");
   const [addError, setAddError] = useState("");
@@ -41,6 +47,21 @@ export function AdminCategoriesPage() {
   const [renameError, setRenameError] = useState("");
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sort, setSort] = useState<TableSort<CategorySortKey>>({ key: "name", direction: "asc" });
+
+  const relatedProducts = (categoryId: string) =>
+    products.filter((product) => product.categoryId === categoryId);
+  const productCount = (categoryId: string) => relatedProducts(categoryId).length;
+  const companyCount = (categoryId: string) =>
+    new Set(relatedProducts(categoryId).map((product) => product.companyId)).size;
+  const sortedCategories = sortTableRows(categories, sort, {
+    name: (category) => category.name,
+    products: (category) => productCount(category.id),
+    companies: (category) => companyCount(category.id),
+  });
+  const paged = usePagination(sortedCategories, {
+    resetKey: `${sort.key}|${sort.direction}`,
+  });
 
   function validateName(value: string, excludedId?: string): string {
     if (!normalizeName(value)) return "Le nom de la catégorie est obligatoire.";
@@ -112,9 +133,7 @@ export function AdminCategoriesPage() {
     }
   }
 
-  const deletingCount = deleting
-    ? products.filter((product) => product.categoryId === deleting.id).length
-    : 0;
+  const deletingCount = deleting ? productCount(deleting.id) : 0;
 
   async function confirmDelete() {
     if (!deleting || deletingCount > 0 || busy) return;
@@ -226,6 +245,17 @@ export function AdminCategoriesPage() {
         <SectionHeading
           title="Catégories existantes"
           subtitle={pluralize(categories.length, "catégorie", "catégories")}
+          action={
+            <CsvExportButton
+              filename="materialconnect-categories.csv"
+              headers={["Catégorie", "Produits", "Entreprises concernées"]}
+              rows={sortedCategories.map((category) => [
+                category.name,
+                productCount(category.id),
+                companyCount(category.id),
+              ])}
+            />
+          }
         />
 
         {categories.length === 0 ? (
@@ -236,49 +266,52 @@ export function AdminCategoriesPage() {
           />
         ) : (
           <>
-            <ul className="admin-category-list">
-              {paged.rows.map((category) => {
-                const relatedProducts = products.filter(
-                  (product) => product.categoryId === category.id,
-                );
-                const companyCount = new Set(relatedProducts.map((product) => product.companyId))
-                  .size;
-                const productCount = relatedProducts.length;
-
-                return (
-                  <li className="admin-category-row" key={category.id}>
-                    <div>
-                      <strong>{category.name}</strong>
-                      <p className="text-muted-foreground">
-                        {pluralize(productCount, "produit", "produits")} ·{" "}
-                        {pluralize(companyCount, "entreprise concernée", "entreprises concernées")}
-                      </p>
-                    </div>
-                    <div className="table-actions">
-                      <RowActions
-                        name={category.name}
-                        disabled={busy}
-                        items={[
-                          {
-                            label: "Renommer",
-                            action: () => {
-                              setRenameDraft(category.name);
-                              setRenameError("");
-                              setRenaming(category);
-                            },
-                          },
-                          {
-                            label: "Supprimer",
-                            destructive: true,
-                            action: () => setDeleting(category),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="admin-table-scroll" tabIndex={0} aria-label="Liste défilante">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <SortableTh label="Catégorie" sortKey="name" sort={sort} onSort={setSort} />
+                    <SortableTh label="Produits" sortKey="products" sort={sort} onSort={setSort} numeric />
+                    <SortableTh label="Entreprises concernées" sortKey="companies" sort={sort} onSort={setSort} numeric />
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paged.rows.map((category) => (
+                    <tr key={category.id}>
+                      <td>
+                        <strong>{category.name}</strong>
+                      </td>
+                      <td className="numeric-cell">{productCount(category.id)}</td>
+                      <td className="numeric-cell">{companyCount(category.id)}</td>
+                      <td>
+                        <div className="table-actions">
+                          <RowActions
+                            name={category.name}
+                            disabled={busy}
+                            items={[
+                              {
+                                label: "Renommer",
+                                action: () => {
+                                  setRenameDraft(category.name);
+                                  setRenameError("");
+                                  setRenaming(category);
+                                },
+                              },
+                              {
+                                label: "Supprimer",
+                                destructive: true,
+                                action: () => setDeleting(category),
+                              },
+                            ]}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <Pagination state={paged} label="catégories" />
           </>
         )}

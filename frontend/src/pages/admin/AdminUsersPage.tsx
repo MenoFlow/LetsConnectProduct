@@ -9,7 +9,13 @@ import { ShieldCheck } from "lucide-react";
 import type { User } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Field, StatusBadge } from "@/components/common";
-import { AdminToolbar, ConfirmAction, useAdminPagination } from "@/components/common/AdminUI";
+import {
+  AdminToolbar,
+  ConfirmAction,
+  CsvExportButton,
+  SortableTh,
+  useAdminPagination,
+} from "@/components/common/AdminUI";
 import {
   listCompanyMembers,
   setUserActive,
@@ -17,8 +23,11 @@ import {
   useCurrentUser,
   useUsers,
 } from "@/data/repository";
-import { formatDate, pluralize } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
+import { sortTableRows, type TableSort } from "@/lib/table";
+
+type UserSortKey = "name" | "role" | "company" | "state" | "createdAt";
 
 export function AdminUsersPage() {
   const users = useUsers();
@@ -29,6 +38,7 @@ export function AdminUsersPage() {
   const [state, setState] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [suspending, setSuspending] = useState<User | null>(null);
+  const [sort, setSort] = useState<TableSort<UserSortKey>>({ key: "name", direction: "asc" });
 
   // Reprise des deux règles appliquées par le serveur : aucun administrateur
   // n'est suspendable, et personne ne peut suspendre son propre compte.
@@ -52,6 +62,13 @@ export function AdminUsersPage() {
     }
   }
 
+  const linkedCompanies = (user: User) =>
+    companies.filter(
+      (company) =>
+        company.ownerId === user.id ||
+        listCompanyMembers(company.id).some((member) => member.userId === user.id),
+    );
+  const companyNames = (user: User) => linkedCompanies(user).map((company) => company.name).join(", ");
   const query = search.trim().toLocaleLowerCase("fr");
   const results = users.filter((user) => {
     const text = `${user.firstName} ${user.lastName} ${user.email}`.toLocaleLowerCase("fr");
@@ -61,8 +78,17 @@ export function AdminUsersPage() {
       (!state || (state === "active" ? user.isActive : !user.isActive))
     );
   });
-
-  const pagination = useAdminPagination(results, `${search}|${role}|${state}`);
+  const sortedResults = sortTableRows(results, sort, {
+    name: (user) => `${user.firstName} ${user.lastName}`,
+    role: (user) => user.role,
+    company: companyNames,
+    state: (user) => user.isActive,
+    createdAt: (user) => user.createdAt,
+  });
+  const pagination = useAdminPagination(
+    sortedResults,
+    `${search}|${role}|${state}|${sort.key}|${sort.direction}`,
+  );
 
   return (
     <main className="workspace-page">
@@ -89,6 +115,20 @@ export function AdminUsersPage() {
           setRole("");
           setState("");
         }}
+        actions={
+          <CsvExportButton
+            filename="materialconnect-utilisateurs.csv"
+            headers={["Nom", "Email", "Rôle", "Entreprises", "État", "Inscription"]}
+            rows={sortedResults.map((user) => [
+              `${user.firstName} ${user.lastName}`,
+              user.email,
+              user.role,
+              companyNames(user),
+              user.isActive ? "Actif" : "Suspendu",
+              user.createdAt,
+            ])}
+          />
+        }
         filters={
           <>
             <Field label="Rôle">
@@ -119,21 +159,16 @@ export function AdminUsersPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Nom</th>
-              <th scope="col">Rôle</th>
-              <th scope="col">Entreprise rattachée</th>
-              <th scope="col">État</th>
-              <th scope="col">Inscription</th>
+              <SortableTh label="Nom" sortKey="name" sort={sort} onSort={setSort} />
+              <SortableTh label="Rôle" sortKey="role" sort={sort} onSort={setSort} />
+              <SortableTh label="Entreprise rattachée" sortKey="company" sort={sort} onSort={setSort} />
+              <SortableTh label="État" sortKey="state" sort={sort} onSort={setSort} />
+              <SortableTh label="Inscription" sortKey="createdAt" sort={sort} onSort={setSort} />
               <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
             {pagination.rows.map((user) => {
-              const linkedCompanies = companies.filter(
-                (company) =>
-                  company.ownerId === user.id ||
-                  listCompanyMembers(company.id).some((member) => member.userId === user.id),
-              );
               const reason = protectionReason(user);
 
               return (
@@ -162,12 +197,9 @@ export function AdminUsersPage() {
                           : "Client"}
                     </StatusBadge>
                   </td>
-                  <td>{linkedCompanies.map((company) => company.name).join(", ") || "—"}</td>
+                  <td>{companyNames(user) || "—"}</td>
                   <td>
-                    <StatusBadge
-                      tone={user.isActive ? "ok" : "out"}
-                      icon={user.isActive ? UserCheck : Ban}
-                    >
+                    <StatusBadge tone={user.isActive ? "ok" : "out"} icon={user.isActive ? UserCheck : Ban}>
                       {user.isActive ? "Actif" : "Suspendu"}
                     </StatusBadge>
                   </td>

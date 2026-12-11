@@ -2,6 +2,7 @@
 import { ActionIcon } from "@/components/common/ActionIcon";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/usePagination";
+import { useSearchShortcut } from "@/hooks/useSearchShortcut";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -61,6 +62,7 @@ export function CatalogPage() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<ProductSort>("recent");
   const [query, setQuery] = useState<ProductQuery>({});
+  const searchRef = useSearchShortcut<HTMLInputElement>();
   const companies = useCompanies();
   const products = useProducts();
   const categories = useCategories();
@@ -114,11 +116,15 @@ export function CatalogPage() {
           <div className="search-field">
             <Search />
             <input
+              ref={searchRef}
               aria-label="Rechercher une matière première"
               placeholder="Rechercher une matière première, une référence…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            <kbd className="search-shortcut-hint" aria-hidden="true" title="Raccourci de recherche">
+              /
+            </kbd>
           </div>
           <Button
             className="catalog-filter-toggle"

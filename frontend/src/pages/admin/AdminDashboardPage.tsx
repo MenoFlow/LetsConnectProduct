@@ -15,6 +15,7 @@ import {
   useUsers,
 } from "@/data/repository";
 import { formatDate } from "@/lib/format";
+import { creationTrend } from "@/lib/kpiTrend";
 import type { CompanyStatus } from "@/types";
 
 const statuses: CompanyStatus[] = ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"];
@@ -28,20 +29,38 @@ export function AdminDashboardPage() {
   const { decide, askReason, dialog, busy } = useCompanyDecision();
 
   const pending = companies.filter((company) => company.status === "PENDING");
+  const now = new Date();
   const metrics = [
     {
       label: "Utilisateurs",
       value: users.length,
       icon: Users,
       path: "/admin/utilisateurs" as const,
+      trend: creationTrend(
+        users.map((user) => user.createdAt),
+        now,
+      ),
     },
     {
       label: "Entreprises",
       value: companies.length,
       icon: Building2,
       path: "/admin/entreprises" as const,
+      trend: creationTrend(
+        companies.map((company) => company.createdAt),
+        now,
+      ),
     },
-    { label: "Produits", value: products.length, icon: Package, path: "/admin/produits" as const },
+    {
+      label: "Produits",
+      value: products.length,
+      icon: Package,
+      path: "/admin/produits" as const,
+      trend: creationTrend(
+        products.map((product) => product.createdAt),
+        now,
+      ),
+    },
     {
       label: "Inscriptions en attente",
       value: pending.length,
@@ -62,7 +81,13 @@ export function AdminDashboardPage() {
             to={metric.path}
             search={metric.label === "Inscriptions en attente" ? { status: "PENDING" } : {}}
           >
-            <AdminKpi label={metric.label} value={metric.value} icon={metric.icon} linked />
+            <AdminKpi
+              label={metric.label}
+              value={metric.value}
+              icon={metric.icon}
+              linked
+              {...("trend" in metric ? { trend: metric.trend } : {})}
+            />
           </Link>
         ))}
       </section>
@@ -161,10 +186,24 @@ export function AdminDashboardPage() {
         <SectionHeading title="Activité de la plateforme" subtitle="Totaux cumulés" />
         <div className="kpi-grid kpi-grid-2">
           <article className="kpi-card">
-            <AdminKpi label="Favoris" value={favorites.length} />
+            <AdminKpi
+              label="Favoris"
+              value={favorites.length}
+              trend={creationTrend(
+                favorites.map((favorite) => favorite.createdAt),
+                now,
+              )}
+            />
           </article>
           <article className="kpi-card">
-            <AdminKpi label="Conversations" value={conversations.length} />
+            <AdminKpi
+              label="Conversations"
+              value={conversations.length}
+              trend={creationTrend(
+                conversations.map((conversation) => conversation.createdAt),
+                now,
+              )}
+            />
           </article>
         </div>
       </section>

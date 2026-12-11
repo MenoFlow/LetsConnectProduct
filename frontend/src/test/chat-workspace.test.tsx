@@ -49,6 +49,32 @@ describe("actions de conversation", () => {
     });
   });
 
+  it("ouvre et ferme le contexte sans fermer la conversation", () => {
+    render(
+      <ChatWorkspace
+        title="Messages"
+        contacts={[{ conversation, name: "Fournisseur" }]}
+        selectedId={conversation.id}
+        onSelect={vi.fn()}
+        viewerId={conversation.clientId}
+        onSend={vi.fn()}
+        emptyTitle="Aucune conversation"
+      />,
+    );
+
+    expect(
+      screen.getByRole("complementary", { name: "Contexte de la conversation" }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Masquer le contexte" }));
+    expect(
+      screen.queryByRole("complementary", { name: "Contexte de la conversation" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Afficher le contexte" }));
+    expect(
+      screen.getByRole("complementary", { name: "Contexte de la conversation" }),
+    ).toBeVisible();
+  });
+
   it("demande confirmation avant de supprimer la conversation", async () => {
     const onDelete = vi.fn().mockResolvedValue(undefined);
     render(

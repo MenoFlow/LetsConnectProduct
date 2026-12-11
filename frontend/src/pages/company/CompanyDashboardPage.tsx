@@ -20,7 +20,9 @@ import {
   listMessagesOf,
 } from "@/data/repository";
 import { CompanyStatusBadge, EmptyState, Field, SectionHeading } from "@/components/common";
+import { KpiTrendBadge } from "@/components/common/KpiTrendBadge";
 import { formatDate } from "@/lib/format";
+import { comparePeriods } from "@/lib/kpiTrend";
 
 export function CompanyDashboardPage() {
   const user = useCurrentUser();
@@ -44,8 +46,10 @@ export function CompanyDashboardPage() {
 
   const records = listActivity(company.id);
   const now = new Date();
-  const monthly = Array.from({ length: 12 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+  // Vingt-quatre mois permettent de comparer chaque période affichée à la
+  // période immédiatement précédente, y compris sur une année glissante.
+  const monthly = Array.from({ length: 24 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 23 + index, 1);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     const rows = records.filter((record) => record.date.startsWith(key));
     return {
@@ -60,25 +64,42 @@ export function CompanyDashboardPage() {
     };
   });
 
-  const semester = monthly.slice(-6);
+  const currentPeriod = monthly.slice(-period);
+  const previousPeriod = monthly.slice(-period * 2, -period);
   const ownedProducts = products.filter((product) => product.companyId === company.id);
   const latest = conversations
     .filter((conversation) => conversation.companyId === company.id)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 5);
 
+  const sumPeriod = (
+    rows: typeof currentPeriod,
+    key: "profileViews" | "productViews" | "messages",
+  ) => rows.reduce((sum, row) => sum + row[key], 0);
   const metrics = [
     {
       label: "Vues du profil",
-      value: semester.reduce((sum, row) => sum + row.profileViews, 0),
+      value: sumPeriod(currentPeriod, "profileViews"),
+      trend: comparePeriods(
+        sumPeriod(currentPeriod, "profileViews"),
+        sumPeriod(previousPeriod, "profileViews"),
+      ),
     },
     {
       label: "Vues des produits",
-      value: semester.reduce((sum, row) => sum + row.productViews, 0),
+      value: sumPeriod(currentPeriod, "productViews"),
+      trend: comparePeriods(
+        sumPeriod(currentPeriod, "productViews"),
+        sumPeriod(previousPeriod, "productViews"),
+      ),
     },
     {
       label: "Messages reçus",
-      value: semester.reduce((sum, row) => sum + row.messages, 0),
+      value: sumPeriod(currentPeriod, "messages"),
+      trend: comparePeriods(
+        sumPeriod(currentPeriod, "messages"),
+        sumPeriod(previousPeriod, "messages"),
+      ),
     },
     {
       label: "Produits publiés",
@@ -102,7 +123,12 @@ export function CompanyDashboardPage() {
         {metrics.map((metric) => (
           <article className="kpi-card" key={metric.label}>
             <p className="kpi-label">{metric.label}</p>
-            <strong className="text-2xl">{metric.value}</strong>
+            <div className="admin-kpi-value">
+              <strong className="text-2xl">{metric.value}</strong>
+              {"trend" in metric && (
+                <KpiTrendBadge trend={metric.trend} periodLabel="période précédente" />
+              )}
+            </div>
           </article>
         ))}
       </section>
@@ -112,7 +138,11 @@ export function CompanyDashboardPage() {
           title="Évolution des vues"
           action={
             <Field label="Période">
-              <select value={period} onChange={(event) => setPeriod(Number(event.target.value))}>
+              <select
+                aria-label="Période d’analyse"
+                value={period}
+                onChange={(event) => setPeriod(Number(event.target.value))}
+              >
                 <option value={3}>Trimestre</option>
                 <option value={6}>Semestre</option>
                 <option value={12}>Année</option>

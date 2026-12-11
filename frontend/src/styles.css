@@ -3036,56 +3036,366 @@
 }
 
 /* Desktop workspace: shared canvas, readable controls and collapsible rail. */
-.workspace-title-group { min-width: 0; }
-.workspace-collapse-toggle { flex-shrink: 0; }
-.workspace-nav svg, .sidebar-bottom svg { flex-shrink: 0; }
+.workspace-title-group {
+  min-width: 0;
+}
+.workspace-collapse-toggle {
+  flex-shrink: 0;
+}
+.workspace-nav svg,
+.sidebar-bottom svg {
+  flex-shrink: 0;
+}
 .workspace .workspace-slot > .container.page-main {
-  width: 100%; max-width: none; margin: 0; padding: 24px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px;
   min-height: 0;
 }
-.workspace .workspace-nav a, .workspace .sidebar-bottom a { font-size: 14px; }
-.workspace .data-table { font-size: 14px; }
-.workspace .data-table td strong { font-size: 14px; }
-.workspace .kpi-label, .workspace .metric-row span { font-size: 14px; }
-.workspace .kpi-card strong, .workspace .admin-number { overflow-wrap: anywhere; }
-.admin-table-scroll .data-table { margin-top: 0; }
-.admin-table-scroll .data-table th { font-size: 13px; text-transform: none; letter-spacing: 0; }
-.catalogue-page { max-width: 1600px; }
-.catalog-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
-.catalog-facets { display: grid; gap: 20px; position: sticky; top: 104px; padding-right: 24px; border-right: 1px solid var(--border); }
-.catalog-facets-heading { display: flex; justify-content: space-between; align-items: center; }
-.catalog-results { min-width: 0; }
-.catalog-results .catalog-summary { border-top: 0; padding-top: 0; gap: 20px; flex-wrap: wrap; }
-.catalog-results .catalog-summary h2 { margin: 0; }
-.catalog-results-tools { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.catalog-results-tools .field { min-width: 160px; }
-.catalog-results .listing-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.catalog-results .product-card-head { padding-right: 0; flex-wrap: wrap; }
-.catalog-filter-toggle { display: none; }
+.workspace .workspace-nav a,
+.workspace .sidebar-bottom a {
+  font-size: 14px;
+}
+.workspace .data-table {
+  font-size: 14px;
+}
+.workspace .data-table td strong {
+  font-size: 14px;
+}
+.workspace .kpi-label,
+.workspace .metric-row span {
+  font-size: 14px;
+}
+.workspace .kpi-card strong,
+.workspace .admin-number {
+  overflow-wrap: anywhere;
+}
+.admin-table-scroll .data-table {
+  margin-top: 0;
+}
+.admin-table-scroll .data-table th {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.catalogue-page {
+  max-width: 1600px;
+}
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.catalog-facets {
+  display: grid;
+  gap: 20px;
+  position: sticky;
+  top: 104px;
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+.catalog-facets-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.catalog-results {
+  min-width: 0;
+}
+.catalog-results .catalog-summary {
+  border-top: 0;
+  padding-top: 0;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.catalog-results .catalog-summary h2 {
+  margin: 0;
+}
+.catalog-results-tools {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.catalog-results-tools .field {
+  min-width: 160px;
+}
+.catalog-results .listing-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.catalog-results .product-card-head {
+  padding-right: 0;
+  flex-wrap: wrap;
+}
+.catalog-filter-toggle {
+  display: none;
+}
 @media (min-width: 641px) {
-  .workspace { height: 100dvh; min-height: 0; }
-  .workspace-sidebar { overflow-y: auto; }
-  .admin-workspace .workspace-body { height: 100dvh; }
-  .workspace-collapsed .workspace-sidebar { width: 76px; padding-inline: 10px; }
+  .workspace {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .workspace-sidebar {
+    overflow-y: auto;
+  }
+  .admin-workspace .workspace-body {
+    height: 100dvh;
+  }
+  .workspace-collapsed .workspace-sidebar {
+    width: 76px;
+    padding-inline: 10px;
+  }
   .workspace-collapsed .workspace-sidebar .brand > span:last-child,
   .workspace-collapsed .organization,
-  .workspace-collapsed .workspace-nav-label { display: none; }
-  .workspace-collapsed .workspace-sidebar .brand { justify-content: center; }
+  .workspace-collapsed .workspace-nav-label {
+    display: none;
+  }
+  .workspace-collapsed .workspace-sidebar .brand {
+    justify-content: center;
+  }
   .workspace-collapsed .workspace-nav a,
-  .workspace-collapsed .sidebar-bottom a { justify-content: center; position: relative; min-height: 44px; }
-  .workspace-collapsed .nav-badge { position: absolute; right: 0; top: 0; font-size: 12px; padding-inline: 3px; }
+  .workspace-collapsed .sidebar-bottom a {
+    justify-content: center;
+    position: relative;
+    min-height: 44px;
+  }
+  .workspace-collapsed .nav-badge {
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 12px;
+    padding-inline: 3px;
+  }
 }
 @media (max-width: 960px) {
-  .catalog-layout { grid-template-columns: minmax(0, 1fr); }
-  .catalog-facets { display: none; position: static; border-right: 0; padding: 16px 0; border-bottom: 1px solid var(--border); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .catalog-facets.is-open { display: grid; }
-  .catalog-facets-heading { grid-column: 1 / -1; }
-  .catalog-filter-toggle { display: inline-flex; }
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-facets {
+    display: none;
+    position: static;
+    border-right: 0;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-facets.is-open {
+    display: grid;
+  }
+  .catalog-facets-heading {
+    grid-column: 1 / -1;
+  }
+  .catalog-filter-toggle {
+    display: inline-flex;
+  }
 }
 @media (max-width: 640px) {
-  .workspace-collapse-toggle { display: none; }
-  .workspace .workspace-slot > .container.page-main { padding: 16px 4px; }
-  .catalog-facets { grid-template-columns: minmax(0, 1fr); }
-  .catalog-results-tools { width: 100%; justify-content: space-between; }
-  .workspace .workspace-nav a:nth-child(n) { display: flex; }
+  .workspace-collapse-toggle {
+    display: none;
+  }
+  .workspace .workspace-slot > .container.page-main {
+    padding: 16px 4px;
+  }
+  .catalog-facets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-results-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .workspace .workspace-nav a:nth-child(n) {
+    display: flex;
+  }
+}
+
+/* Étapes 3 à 5 : tableaux productifs, contexte de messagerie et tendances. */
+.search-shortcut-field {
+  position: relative;
+}
+.search-shortcut-field input {
+  width: 100%;
+  padding-right: 40px;
+}
+.search-shortcut-field kbd,
+.chat-search-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font: 500 13px/1 var(--font-sans);
+  pointer-events: none;
+}
+.search-shortcut-field kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.chat-search-shortcut {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.table-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.table-sort-button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+}
+.table-sort-button:hover {
+  color: var(--primary);
+}
+.table-sort-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.numeric-cell {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+th.numeric-cell .table-sort-button {
+  justify-content: flex-end;
+  text-align: right;
+}
+.admin-table-scroll .data-table th {
+  z-index: 1;
+}
+
+.admin-kpi-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kpi-trend {
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.kpi-trend > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.kpi-trend small {
+  flex-basis: 100%;
+  padding-left: 19px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.kpi-trend.new {
+  color: var(--primary);
+}
+.kpi-trend.flat,
+.kpi-trend.idle {
+  color: var(--muted-foreground);
+}
+
+.chat-message-bubble {
+  max-width: min(68ch, 82%);
+}
+.chat-context-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chat-context-profile > div {
+  display: grid;
+  gap: 5px;
+}
+.chat-context-profile strong {
+  overflow-wrap: anywhere;
+}
+.chat-context-profile p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.chat-context-badge {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--chat-peach);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-context-facts {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0;
+}
+.chat-context-facts > div {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.chat-context-facts dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.chat-context-facts dd {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.chat-context-products h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.chat-context-products ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-context-products li {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.chat-context-products li strong {
+  font-size: 13px;
+}
+.chat-context-products li span,
+.chat-context-products > p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .chat-message-bubble {
+    max-width: 92%;
+  }
 }

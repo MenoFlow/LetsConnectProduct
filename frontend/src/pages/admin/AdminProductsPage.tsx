@@ -8,7 +8,9 @@ import { AvailabilityBadge, Field, ProductStatusBadge, BooleanBadge } from "@/co
 import {
   AdminToolbar,
   ConfirmAction,
+  CsvExportButton,
   RowActions,
+  SortableTh,
   useAdminPagination,
 } from "@/components/common/AdminUI";
 import {
@@ -20,6 +22,9 @@ import {
 } from "@/data/repository";
 import { formatPrice } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
+import { sortTableRows, type TableSort } from "@/lib/table";
+
+type ProductSortKey = "product" | "company" | "category" | "price" | "availability" | "status" | "public";
 
 export function AdminProductsPage() {
   const products = useProducts();
@@ -32,6 +37,7 @@ export function AdminProductsPage() {
   const [availability, setAvailability] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [sort, setSort] = useState<TableSort<ProductSortKey>>({ key: "product", direction: "asc" });
 
   // Une écriture n'affiche pas d'écran de chargement : elle annonce son résultat.
   const run = (id: string, message: string, action: () => Promise<unknown>) => {
@@ -45,6 +51,12 @@ export function AdminProductsPage() {
       .finally(() => setBusyId(null));
   };
 
+  const companyName = (id: string) =>
+    companies.find((company) => company.id === id)?.name ?? "Entreprise introuvable";
+  const categoryName = (id: string) =>
+    categories.find((category) => category.id === id)?.name ?? "Catégorie introuvable";
+  const isPublic = (companyId: string, productStatus: string) =>
+    productStatus === "PUBLISHED" && companies.find((company) => company.id === companyId)?.status === "APPROVED";
   const query = search.trim().toLocaleLowerCase("fr");
   const results = products.filter(
     (product) =>
@@ -54,11 +66,19 @@ export function AdminProductsPage() {
       (!availability || product.availability === availability) &&
       `${product.name} ${product.description}`.toLocaleLowerCase("fr").includes(query),
   );
+  const sortedResults = sortTableRows(results, sort, {
+    product: (product) => product.name,
+    company: (product) => companyName(product.companyId),
+    category: (product) => categoryName(product.categoryId),
+    price: (product) => product.unitPrice,
+    availability: (product) => product.availability,
+    status: (product) => product.status,
+    public: (product) => isPublic(product.companyId, product.status),
+  });
   const productToDelete = products.find((product) => product.id === deleteId);
-
   const pagination = useAdminPagination(
-    results,
-    `${search}|${categoryId}|${companyId}|${status}|${availability}`,
+    sortedResults,
+    `${search}|${categoryId}|${companyId}|${status}|${availability}|${sort.key}|${sort.direction}`,
   );
 
   return (
@@ -91,6 +111,22 @@ export function AdminProductsPage() {
           setStatus("");
           setAvailability("");
         }}
+        actions={
+          <CsvExportButton
+            filename="materialconnect-produits.csv"
+            headers={["Produit", "Entreprise", "Catégorie", "Prix unitaire (Ar)", "Unité", "Disponibilité", "Statut", "Public"]}
+            rows={sortedResults.map((product) => [
+              product.name,
+              companyName(product.companyId),
+              categoryName(product.categoryId),
+              product.unitPrice,
+              product.unit,
+              product.availability,
+              product.status,
+              isPublic(product.companyId, product.status) ? "Oui" : "Non",
+            ])}
+          />
+        }
         filters={
           <>
             <Field label="Statut">
@@ -122,10 +158,7 @@ export function AdminProductsPage() {
               </select>
             </Field>
             <Field label="Disponibilité">
-              <select
-                value={availability}
-                onChange={(event) => setAvailability(event.target.value)}
-              >
+              <select value={availability} onChange={(event) => setAvailability(event.target.value)}>
                 <option value="">Toutes</option>
                 <option value="AVAILABLE">Disponible</option>
                 <option value="ON_REQUEST">Sur demande</option>
@@ -140,87 +173,77 @@ export function AdminProductsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Produit</th>
-              <th scope="col">Entreprise</th>
-              <th scope="col">Catégorie</th>
-              <th scope="col">Prix</th>
-              <th scope="col">Disponibilité</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Visible publiquement</th>
+              <SortableTh label="Produit" sortKey="product" sort={sort} onSort={setSort} />
+              <SortableTh label="Entreprise" sortKey="company" sort={sort} onSort={setSort} />
+              <SortableTh label="Catégorie" sortKey="category" sort={sort} onSort={setSort} />
+              <SortableTh label="Prix" sortKey="price" sort={sort} onSort={setSort} numeric />
+              <SortableTh label="Disponibilité" sortKey="availability" sort={sort} onSort={setSort} />
+              <SortableTh label="Statut" sortKey="status" sort={sort} onSort={setSort} />
+              <SortableTh label="Visible publiquement" sortKey="public" sort={sort} onSort={setSort} />
               <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {pagination.rows.map((product) => {
-              const company = companies.find((item) => item.id === product.companyId);
-              const category = categories.find((item) => item.id === product.categoryId);
-              const isPublic = product.status === "PUBLISHED" && company?.status === "APPROVED";
-
-              return (
-                <tr key={product.id}>
-                  <td>{product.name}</td>
-                  <td>{company?.name ?? "Entreprise introuvable"}</td>
-                  <td>{category?.name ?? "Catégorie introuvable"}</td>
-                  <td>
-                    {formatPrice(product.unitPrice)} / {product.unit}
-                  </td>
-                  <td>
-                    <AvailabilityBadge availability={product.availability} />
-                  </td>
-                  <td>
-                    <ProductStatusBadge status={product.status} />
-                  </td>
-                  <td>
-                    <BooleanBadge value={isPublic} />
-                  </td>
-                  <td>
-                    <div className="table-actions">
-                      <RowActions
-                        name={product.name}
-                        disabled={busyId !== null}
-                        items={[
-                          {
-                            label:
-                              product.status === "PUBLISHED" ? "Dépublier en brouillon" : "Publier",
-                            action: () =>
-                              run(
-                                product.id,
-                                product.status === "PUBLISHED"
-                                  ? `« ${product.name} » est revenu en brouillon.`
-                                  : `« ${product.name} » est publié.`,
-                                () =>
-                                  upsertProduct({
-                                    ...product,
-                                    status: product.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
-                                  }),
-                              ),
-                          },
-                          ...(product.status !== "ARCHIVED"
-                            ? [
-                                {
-                                  label: "Archiver",
-                                  action: () =>
-                                    run(product.id, `« ${product.name} » est archivé.`, () =>
-                                      upsertProduct({
-                                        ...product,
-                                        status: "ARCHIVED" as const,
-                                      }),
-                                    ),
-                                },
-                              ]
-                            : []),
-                          {
-                            label: "Supprimer",
-                            destructive: true,
-                            action: () => setDeleteId(product.id),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+            {pagination.rows.map((product) => (
+              <tr key={product.id}>
+                <td>{product.name}</td>
+                <td>{companyName(product.companyId)}</td>
+                <td>{categoryName(product.categoryId)}</td>
+                <td className="numeric-cell">
+                  {formatPrice(product.unitPrice)} / {product.unit}
+                </td>
+                <td>
+                  <AvailabilityBadge availability={product.availability} />
+                </td>
+                <td>
+                  <ProductStatusBadge status={product.status} />
+                </td>
+                <td>
+                  <BooleanBadge value={isPublic(product.companyId, product.status)} />
+                </td>
+                <td>
+                  <div className="table-actions">
+                    <RowActions
+                      name={product.name}
+                      disabled={busyId !== null}
+                      items={[
+                        {
+                          label: product.status === "PUBLISHED" ? "Dépublier en brouillon" : "Publier",
+                          action: () =>
+                            run(
+                              product.id,
+                              product.status === "PUBLISHED"
+                                ? `« ${product.name} » est revenu en brouillon.`
+                                : `« ${product.name} » est publié.`,
+                              () =>
+                                upsertProduct({
+                                  ...product,
+                                  status: product.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
+                                }),
+                            ),
+                        },
+                        ...(product.status !== "ARCHIVED"
+                          ? [
+                              {
+                                label: "Archiver",
+                                action: () =>
+                                  run(product.id, `« ${product.name} » est archivé.`, () =>
+                                    upsertProduct({ ...product, status: "ARCHIVED" as const }),
+                                  ),
+                              },
+                            ]
+                          : []),
+                        {
+                          label: "Supprimer",
+                          destructive: true,
+                          action: () => setDeleteId(product.id),
+                        },
+                      ]}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))}
             {results.length === 0 && (
               <tr>
                 <td className="empty-table" colSpan={8}>

@@ -17,6 +17,7 @@ import {
   useCompanies,
   usePublicCompanies,
   useConversationsForCurrentUser,
+  useProducts,
   renameConversation,
   deleteConversation,
   sendMessage,
@@ -28,6 +29,7 @@ export function ClientMessagesPage({ selectedId }: { selectedId?: string } = {})
   const companies = useCompanies();
   const publicCompanies = usePublicCompanies();
   const conversations = useConversationsForCurrentUser();
+  const products = useProducts();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [companyId, setCompanyId] = useState("");
@@ -81,8 +83,11 @@ export function ClientMessagesPage({ selectedId }: { selectedId?: string } = {})
           const company = companies.find((item) => item.id === conversation.companyId);
           return {
             conversation,
-            name: company?.name ?? "Entreprise indisponible",
+            name        : company?.name ?? "Entreprise indisponible",
             ...(company ? { detail: company.city } : {}),
+            products: products.filter(
+              (product) => product.companyId === conversation.companyId && product.status === "PUBLISHED",
+            ),
           };
         })}
         selectedId={selectedId}

@@ -1,6 +1,6 @@
-// Messagerie en deux colonnes (contacts + conversation), partagée par les
-// espaces client et entreprise. Les données viennent du dépôt via les props ;
-// l'envoi attend la réponse du serveur.
+// Messagerie en trois colonnes sur desktop (contacts + conversation + contexte),
+// partagée par les espaces client et entreprise. Les données viennent du dépôt
+// via les props ; l'envoi attend la réponse du serveur.
 import { ActionIcon } from "@/components/common/ActionIcon";
 import {
   useEffect,
@@ -10,7 +10,17 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { ArrowLeft, CheckCheck, MessageSquare, Pencil, Search, Send, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCheck,
+  MessageSquare,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
+  Search,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -32,13 +42,16 @@ import {
 } from "@/components/ui/dialog";
 import { useMessages } from "@/data/repository";
 import { errorMessage } from "@/lib/api";
+import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { useRealtimeStatus } from "@/lib/realtime";
-import type { Conversation } from "@/types";
+import { useSearchShortcut } from "@/hooks/useSearchShortcut";
+import type { Conversation, Product } from "@/types";
 
 export interface ChatContact {
   conversation: Conversation;
   name: string;
   detail?: string;
+  products?: Pick<Product, "id" | "name" | "unitPrice" | "unit">[];
 }
 
 interface ChatWorkspaceProps {
@@ -117,7 +130,9 @@ export function ChatWorkspace({
   const [actionPending, setActionPending] = useState(false);
   const [actionError, setActionError] = useState("");
   const [showConversation, setShowConversation] = useState(Boolean(selectedId));
+  const [contextOpen, setContextOpen] = useState(true);
   const streamRef = useRef<HTMLDivElement>(null);
+  const searchRef = useSearchShortcut<HTMLInputElement>();
 
   const selected = contacts.find((c) => c.conversation.id === selectedId) ?? contacts[0];
   const messagesOf = (id: string) =>
@@ -207,7 +222,7 @@ export function ChatWorkspace({
         {/* Contacts */}
         <section
           aria-label="Contacts"
-          className={`${showConversation ? "hidden lg:flex" : "flex"} min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card p-4 shadow-sm lg:col-span-4`}
+          className={`${showConversation ? "hidden lg:flex" : "flex"} min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card p-4 shadow-sm ${contextOpen && selected ? "lg:col-span-3" : "lg:col-span-4"}`}
         >
           <div className="mb-4 flex items-center justify-between px-1">
             <h2 className="text-xl font-bold tracking-tight text-foreground">Contacts</h2>
@@ -217,12 +232,16 @@ export function ChatWorkspace({
             <span className="sr-only">Rechercher une conversation</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-foreground" />
             <input
+              ref={searchRef}
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher"
-              className="w-full rounded-xl border border-border bg-card py-2.5 pl-11 pr-4 text-sm placeholder:text-muted-foreground focus:border-chat-brand focus:outline-none focus:ring-1 focus:ring-chat-brand"
+              className="w-full rounded-xl border border-border bg-card py-2.5 pl-11 pr-10 text-sm placeholder:text-muted-foreground focus:border-chat-brand focus:outline-none focus:ring-1 focus:ring-chat-brand"
             />
+            <kbd className="chat-search-shortcut" aria-hidden="true" title="Raccourci de recherche">
+              /
+            </kbd>
           </label>
           <ul className="chat-scroll min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
             {filtered.map((contact) => {
@@ -280,7 +299,7 @@ export function ChatWorkspace({
         {/* Conversation */}
         <section
           aria-label="Conversation"
-          className={`${showConversation ? "flex" : "hidden lg:flex"} min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm lg:col-span-8`}
+          className={`${showConversation ? "flex" : "hidden lg:flex"} min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm ${contextOpen && selected ? "lg:col-span-6" : "lg:col-span-8"}`}
         >
           {!selected ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
@@ -323,39 +342,50 @@ export function ChatWorkspace({
                     <span className="font-medium text-muted-foreground">{selected.detail}</span>
                   )}
                 </div>
-                {(onRename || onDelete) && (
-                  <div className="flex shrink-0 items-center gap-1">
-                    {onRename && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Modifier l’objet de la conversation"
-                        onClick={() => {
-                          setSubjectDraft(selected.conversation.subject);
-                          setActionError("");
-                          setRenameOpen(true);
-                        }}
-                      >
-                        <Pencil />
-                      </Button>
-                    )}
-                    {onDelete && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Supprimer la conversation"
-                        onClick={() => {
-                          setActionError("");
-                          setDeleteOpen(true);
-                        }}
-                      >
-                        <Trash2 className="text-destructive" />
-                      </Button>
-                    )}
-                  </div>
-                )}
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="hidden lg:inline-flex"
+                    aria-label={contextOpen ? "Masquer le contexte" : "Afficher le contexte"}
+                    aria-expanded={contextOpen}
+                    aria-controls="conversation-context"
+                    title={contextOpen ? "Masquer le contexte" : "Afficher le contexte"}
+                    onClick={() => setContextOpen((open) => !open)}
+                  >
+                    {contextOpen ? <PanelRightClose /> : <PanelRightOpen />}
+                  </Button>
+                  {onRename && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Modifier l’objet de la conversation"
+                      onClick={() => {
+                        setSubjectDraft(selected.conversation.subject);
+                        setActionError("");
+                        setRenameOpen(true);
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Supprimer la conversation"
+                      onClick={() => {
+                        setActionError("");
+                        setDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 className="text-destructive" />
+                    </Button>
+                  )}
+                </div>
               </header>
 
               <div
@@ -388,7 +418,7 @@ export function ChatWorkspace({
                         className={`flex flex-col space-y-1 ${own ? "items-end" : "items-start"}`}
                       >
                         <div
-                          className={`max-w-md whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                          className={`chat-message-bubble whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                             own
                               ? "rounded-tr-sm bg-chat-peach font-medium text-foreground"
                               : "rounded-tl-sm bg-chat-brand text-chat-brand-foreground shadow-sm"
@@ -444,6 +474,77 @@ export function ChatWorkspace({
             </>
           )}
         </section>
+
+        {selected && contextOpen && (
+          <aside
+            id="conversation-context"
+            aria-label="Contexte de la conversation"
+            className="hidden min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm lg:col-span-3 lg:flex"
+          >
+            <header className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+              <div>
+                <p className="text-xs text-muted-foreground">Contexte</p>
+                <h2 className="text-sm font-bold">Fiche de l’échange</h2>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Fermer le contexte"
+                onClick={() => setContextOpen(false)}
+              >
+                <PanelRightClose />
+              </Button>
+            </header>
+            <div className="chat-scroll min-h-0 flex-1 overflow-y-auto p-4">
+              <div className="chat-context-profile">
+                <Avatar name={selected.name} size="lg" />
+                <div className="min-w-0">
+                  <strong>{selected.name}</strong>
+                  {badge && <span className="chat-context-badge">{badge}</span>}
+                  {selected.detail && <p>{selected.detail}</p>}
+                </div>
+              </div>
+
+              <dl className="chat-context-facts">
+                <div>
+                  <dt>Objet</dt>
+                  <dd>{selected.conversation.subject}</dd>
+                </div>
+                <div>
+                  <dt>Messages</dt>
+                  <dd>{messages.length}</dd>
+                </div>
+                <div>
+                  <dt>Conversation créée</dt>
+                  <dd>{formatDate(selected.conversation.createdAt)}</dd>
+                </div>
+                <div>
+                  <dt>Dernière activité</dt>
+                  <dd>{formatDateTime(selected.conversation.updatedAt)}</dd>
+                </div>
+              </dl>
+
+              <section className="chat-context-products" aria-labelledby="chat-products-title">
+                <h3 id="chat-products-title">Catalogue du fournisseur</h3>
+                {(selected.products ?? []).length > 0 ? (
+                  <ul>
+                    {(selected.products ?? []).slice(0, 5).map((product) => (
+                      <li key={product.id}>
+                        <strong>{product.name}</strong>
+                        <span>
+                          {formatPrice(product.unitPrice)} / {product.unit}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Aucun produit publié à afficher.</p>
+                )}
+              </section>
+            </div>
+          </aside>
+        )}
       </div>
       <Dialog
         open={renameOpen}

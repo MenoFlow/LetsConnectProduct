@@ -4,6 +4,7 @@ import {
   useCurrentUser,
   useConversationsForCurrentUser,
   useUsers,
+  useProducts,
   sendMessage,
 } from "@/data/repository";
 import { EmptyState } from "@/components/common";
@@ -14,6 +15,7 @@ export function CompanyMessagesPage() {
   const user = useCurrentUser();
   const users = useUsers();
   const allConversations = useConversationsForCurrentUser();
+  const products = useProducts();
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
 
   if (!company || !user) {
@@ -33,6 +35,9 @@ export function CompanyMessagesPage() {
         conversation,
         name: client ? `${client.firstName} ${client.lastName}` : "Client inconnu",
         ...(client ? { detail: client.email } : {}),
+        products: products.filter(
+          (product) => product.companyId === company.id && product.status === "PUBLISHED",
+        ),
       };
     });
 
